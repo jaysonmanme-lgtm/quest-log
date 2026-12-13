@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quest log</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#11151c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a bike-computer instrument cluster. Segmented amber readout up top, task rows below, bottom tab bar. */
+:root{
+  --bg:#eef1f6; --panel:#ffffff; --line:#d6dce6; --ink:#161b24; --mute:#5b6678;
+  --amber:#b86e00; --amber-soft:#f6e3c2; --teal:#0f8f78; --teal-soft:#cfeee7; --lock:#9aa4b5;
+  --display:'Chakra Petch','Arial Narrow',system-ui,sans-serif;
+  --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11151c; --panel:#1a212b; --line:#2a3340; --ink:#e9edf3; --mute:#97a3b6;
+    --amber:#f2b441; --amber-soft:#3a2d12; --teal:#3fc6a8; --teal-soft:#123830; --lock:#566175;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11151c; --panel:#1a212b; --line:#2a3340; --ink:#e9edf3; --mute:#97a3b6;
+  --amber:#f2b441; --amber-soft:#3a2d12; --teal:#3fc6a8; --teal-soft:#123830; --lock:#566175;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:560px;margin:0 auto;padding:0 16px calc(88px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+.hud{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.hud-row{display:flex;align-items:center;gap:14px}
+.badge{flex:none;width:62px;height:62px;display:grid;place-items:center;background:var(--amber-soft);border:2px solid var(--amber);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);}
+.badge b{font-family:var(--display);font-size:28px;color:var(--amber);line-height:1}
+.hud-t{min-width:0;flex:1}
+.rank{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+.sub{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:10px}
+.seg i{height:12px;background:var(--line);border-radius:2px}
+.seg i.on{background:var(--amber)}
+h2{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.03em;text-transform:uppercase;margin:22px 0 4px}
+h3{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.03em;text-transform:uppercase;margin:0}
+.lede{color:var(--mute);margin:0 0 12px;font-size:15px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:60px;cursor:pointer}
+.row[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.row[disabled]{opacity:.55;cursor:not-allowed}
+.chk{flex:none;width:26px;height:26px;border:2px solid var(--lock);border-radius:7px;display:grid;place-items:center;font-weight:700;color:transparent}
+.row[aria-pressed="true"] .chk{background:var(--teal);border-color:var(--teal);color:#fff}
+.rt{flex:1;min-width:0}
+.rt b{display:block;font-weight:600}
+.rt span{display:block;color:var(--mute);font-size:14px}
+.xp{flex:none;font-family:var(--display);font-weight:600;font-size:15px;color:var(--amber);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.tag.min{background:var(--teal-soft);color:var(--teal)}
+.tag.boss{background:var(--amber-soft);color:var(--amber)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.day{text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px 0;background:var(--panel);font-size:13px;color:var(--mute)}
+.day b{display:block;font-family:var(--display);font-size:16px;color:var(--ink)}
+.day.win{background:var(--teal-soft);border-color:var(--teal)}
+.day.win b{color:var(--teal)}
+.day.rest{background:var(--amber-soft);border-color:var(--amber)}
+.day.now{outline:2px solid var(--amber)}
+.btn{background:var(--amber);color:#111;border:0;border-radius:8px;padding:12px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tree{margin-top:18px}
+.tree .row{min-height:54px}
+.attr{margin-top:12px}
+.attr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.attr-h span{font-family:var(--display);font-weight:600;color:var(--amber);font-variant-numeric:tabular-nums}
+.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0}
+.pips i{height:10px;background:var(--line);border-radius:2px}
+.pips i.on{background:var(--amber)}
+.pips i.gain{background:var(--teal)}
+.lv{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.lv:first-child{border-top:0}
+.lv .n{flex:none;width:34px;font-family:var(--display);font-weight:700;font-size:20px;color:var(--lock)}
+.lv.cur .n,.lv.done .n{color:var(--amber)}
+.lv.cur{background:var(--amber-soft);margin:0 -8px;padding:10px 8px;border-radius:8px}
+.lv p{margin:0;color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:96px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{background:none;border:0;padding:12px 2px;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);cursor:pointer;min-height:52px}
+.nav button[aria-current="page"]{color:var(--amber);box-shadow:inset 0 3px 0 var(--amber)}
+.warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
+</style>
+
+<div class="app">
+  <header class="hud" id="hud"></header>
+  <main id="view"></main>
+</div>
+<nav class="nav" aria-label="Sections"><div id="nav"></div></nav>
+
+<script>
+/* ---------- Game data ---------- */
+var ATTRS=[
+ {id:'career',n:'Career',base:2,what:'Getting hired and growing in security sales, pre-sales and cloud.',how:'Applications, messages to real people, interviews, offers.',meas:'Applications sent, replies, interviews, offers.'},
+ {id:'cloud',n:'Cloud and knowledge',base:3,what:'Technical depth and exam results.',how:'The 45 minute learning block, practice exams, hands-on labs, coursework.',meas:'Practice exam scores, certs passed, labs built.'},
+ {id:'body',n:'Body',base:3,what:'Strength, fitness and stamina.',how:'Strength sessions, long rides, daily movement.',meas:'Sessions per week, lift numbers, ride distance.'},
+ {id:'wealth',n:'Wealth',base:2,what:'Income, savings and money knowledge.',how:'Tracking spending, automatic saving, learning how investing works.',meas:'Monthly savings, buffer size, plan followed.'},
+ {id:'social',n:'Sales and social',base:5,what:'Talking to people, networking, being seen.',how:'Outreach calls, mock interviews, planned time with friends.',meas:'Conversations held, calls done, social plans kept.'},
+ {id:'mind',n:'Resilience',base:3,what:'Sleep, recovery and steadiness under pressure.',how:'Sleeping on time, weekly review, rest, booking the check-ups you put off.',meas:'On-time nights, missed-twice count, review done.'}
+];
+var DAILY=[
+ {id:'goal',t:'Goal block',d:'1 application and 1 message to a real person',xp:30,a:'career',min:1},
+ {id:'learn',t:'Learning block',d:'45 min AWS study: notes, then active recall',xp:25,a:'cloud'},
+ {id:'move',t:'Move for 20 minutes',d:'Walk, ride or lift',xp:15,a:'body',min:1},
+ {id:'sleep',t:'Lights out on time',d:'In bed within 30 minutes of your bedtime',xp:15,a:'mind'}
+];
+var WEEKLY=[
+ {id:'gym',t:'Strength session',d:'Three a week. Tap each one as you finish it.',xp:30,a:'body',count:3},
+ {id:'ride',t:'Long ride',d:'One longer, easy ride',xp:40,a:'body'},
+ {id:'social',t:'Social plan',d:'One planned thing with people, with a date and time',xp:35,a:'social'},
+ {id:'follow',t:'Follow-ups',d:'Chase two earlier applications or messages',xp:30,a:'career'},
+ {id:'review',t:'Sunday review',d:'10 min: applications, replies, workouts, one fix',xp:30,a:'mind'}
+];
+var OPTIONAL=[
+ {id:'route',t:'New route or place'},{id:'cook',t:'Cook something new'},
+ {id:'call',t:'Call a friend or family'},{id:'build',t:'Build or tinker for fun'}
+];
+var TREES=[
+ {id:'career',n:'Career tree',a:'career',nodes:[
+  {id:'c1',t:'CV ready for security sales and pre-sales',xp:100},
+  {id:'c2',t:'First application sent',xp:100,req:'c1'},
+  {id:'c3',t:'Apply to the CrowdStrike Sales Technical Intern',xp:150,req:'c1',boss:1},
+  {id:'c4',t:'10 applications sent',xp:150,req:'c2'},
+  {id:'c5',t:'First reply from a real person',xp:150,req:'c2'},
+  {id:'c6',t:'First interview',xp:400,req:'c5',boss:1},
+  {id:'c7',t:'25 applications sent',xp:250,req:'c4'},
+  {id:'c8',t:'Internship offer',xp:1000,req:'c6',boss:1}]},
+ {id:'cloud',n:'Cloud and study tree',a:'cloud',nodes:[
+  {id:'k1',t:'Submit Secure Web (Mon 14 Dec)',xp:150,boss:1},
+  {id:'k2',t:'Finish the AWS course content',xp:200},
+  {id:'k3',t:'Score 70% or more on a full practice exam',xp:250,req:'k2'},
+  {id:'k4',t:'Score 80% or more twice',xp:300,req:'k3'},
+  {id:'k5',t:'Book the AWS exam',xp:150,req:'k4'},
+  {id:'k6',t:'Pass AWS Solutions Architect Associate',xp:800,req:'k5',boss:1},
+  {id:'k7',t:'Build a hands-on cloud lab you can show',xp:300,req:'k2'}]},
+ {id:'body',n:'Body tree',a:'body',nodes:[
+  {id:'b1',t:'4 weeks of 3 strength sessions',xp:200},
+  {id:'b2',t:'Ride 50 km in one day',xp:150},
+  {id:'b3',t:'8 weeks of 3 strength sessions',xp:300,req:'b1'},
+  {id:'b4',t:'Overnight bikepacking trip',xp:400,req:'b2',boss:1},
+  {id:'b5',t:'Hit a lifting target you wrote down',xp:250,req:'b3'}]},
+ {id:'wealth',n:'Wealth tree',a:'wealth',nodes:[
+  {id:'w1',t:'Write down monthly income and spending',xp:100},
+  {id:'w2',t:'Set up an automatic payday transfer to savings',xp:150,req:'w1'},
+  {id:'w3',t:'Follow the money plan for one month',xp:100,req:'w2'},
+  {id:'w4',t:'Save one month of costs as a buffer',xp:250,req:'w3'},
+  {id:'w5',t:'Explain ISAs and index funds in 5 lines',xp:150,req:'w1'}]},
+ {id:'social',n:'Sales and social tree',a:'social',nodes:[
+  {id:'s1',t:'Message a security professional on LinkedIn',xp:100},
+  {id:'s2',t:'Have a call with someone in security sales',xp:200,req:'s1'},
+  {id:'s3',t:'Do a mock interview with someone',xp:150,req:'s1'},
+  {id:'s4',t:'Talk to 3 care providers about their security',xp:300,req:'s2',boss:1}]},
+ {id:'mind',n:'Resilience tree',a:'mind',nodes:[
+  {id:'m1',t:'Book the appointment you have been putting off',xp:200,boss:1},
+  {id:'m2',t:'Go to that appointment',xp:150,req:'m1'},
+  {id:'m3',t:'7 nights in a row on time',xp:150},
+  {id:'m4',t:'4 weeks without missing twice in a row',xp:300,req:'m3'},
+  {id:'m5',t:'Take a planned recovery week after a big push',xp:150,req:'m4'}]}
+];
+var LEVELS=[
+ {n:1,xp:0,t:'Recruit',d:'The plan is set and the first habits are forming.',r:''},
+ {n:2,xp:600,t:'Apprentice',d:'The daily loop feels normal.',r:'Reward: a meal out you chose'},
+ {n:3,xp:2000,t:'Operator',d:'Applications go out steadily and the AWS course is nearly done.',r:'Reward: a full day out somewhere new'},
+ {n:4,xp:4500,t:'Specialist',d:'Real replies, real conversations, practice exams passing.',r:'Reward: a bike upgrade (lights or gear)'},
+ {n:5,xp:8500,t:'Engineer',d:'An internship or a cert is secured and your work is visible.',r:'Reward: a weekend away'},
+ {n:6,xp:14000,t:'Adept',d:'Working in the field with a growing track record.',r:'Reward: a bigger trip you plan yourself'},
+ {n:7,xp:22000,t:'Architect',d:'Designing solutions and trusted with real responsibility.',r:'Reward: a major piece of gear or a course'},
+ {n:8,xp:34000,t:'Strategist',d:'Leading projects and building income beyond one salary.',r:'Reward: a long trip'},
+ {n:9,xp:50000,t:'Advisor',d:'People pay for your judgement.',r:'Reward: a big milestone you pick'},
+ {n:10,xp:75000,t:'Founder',d:'You own something that works without constant effort.',r:'Reward: the life you were aiming at'}
+];
+var TABS=[['today','Today'],['week','Week'],['quests','Quests'],['stats','Stats'],['data','Data']];
+
+/* ---------- State ---------- */
+var KEY='femi-quest-log-v1';
+var storeOK=true;
+var S={ev:[],rest:[]};
+var tab='today';
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(valid(o))S=o;}}catch(e){storeOK=false;}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storeOK=false;}}
+function valid(o){
+  if(!o||!Array.isArray(o.ev)||!Array.isArray(o.rest))return false;
+  for(var i=0;i<o.ev.length;i++){var e=o.ev[i];if(typeof e.k!=='string'||typeof e.xp!=='number'||typeof e.a!=='string'||typeof e.d!=='string')return false;}
+  for(var j=0;j<o.rest.length;j++){if(typeof o.rest[j]!=='string')return false;}
+  return true;
+}
+
+/* ---------- Dates ---------- */
+function ymd(d){var m=d.getMonth()+1,dd=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x;}
+function monday(d){return addDays(d,-((d.getDay()+6)%7));}
+var NOW=new Date();
+var TODAY=ymd(NOW);
+var WK=ymd(monday(NOW));
+function weekDates(){var m=monday(NOW),a=[];for(var i=0;i<7;i++)a.push(addDays(m,i));return a;}
+
+/* ---------- Scoring ---------- */
+function has(k){return S.ev.some(function(e){return e.k===k;});}
+function scored(){
+  var optCount={};
+  return S.ev.map(function(e){
+    var x=e.xp;
+    if(e.k.indexOf('opt:')===0){var w=e.wk||'';optCount[w]=(optCount[w]||0)+1;if(optCount[w]>2)x=0;}
+    return {k:e.k,a:e.a,d:e.d,xp:x};
+  });
+}
+function totals(){
+  var t=0,by={};ATTRS.forEach(function(a){by[a.id]=0;});
+  scored().forEach(function(e){t+=e.xp;by[e.a]=(by[e.a]||0)+e.xp;});
+  return {total:t,by:by};
+}
+function levelOf(t){var L=LEVELS[0];LEVELS.forEach(function(l){if(t>=l.xp)L=l;});return L;}
+function toggle(k,xp,a,extra){
+  var i=-1;S.ev.forEach(function(e,n){if(e.k===k)i=n;});
+  if(i>=0){S.ev.splice(i,1);}
+  else{
+    var ev={k:k,xp:xp,a:a,d:TODAY};if(extra)for(var p in extra)ev[p]=extra[p];
+    S.ev.push(ev);
+    if(k.indexOf('daily:')===0)maybeComeback();
+  }
+  if(k.indexOf('daily:')===0)cleanComeback();
+  save();render();
+}
+function dayHas(d){return S.ev.some(function(e){return e.d===d&&e.k.indexOf('comeback:')!==0;})||S.rest.indexOf(d)>=0;}
+function maybeComeback(){
+  var k='comeback:'+TODAY;if(has(k))return;
+  var y1=ymd(addDays(NOW,-1)),y2=ymd(addDays(NOW,-2));
+  var earlier=S.ev.some(function(e){return e.d<y2;});
+  if(earlier&&!dayHas(y1)&&!dayHas(y2)){S.ev.push({k:k,xp:25,a:'mind',d:TODAY});}
+}
+function cleanComeback(){
+  var k='comeback:'+TODAY;
+  var dailyToday=S.ev.some(function(e){return e.k.indexOf('daily:')===0&&e.d===TODAY;});
+  if(!dailyToday)S.ev=S.ev.filter(function(e){return e.k!==k;});
+}
+function isWin(d){
+  if(S.rest.indexOf(d)>=0)return true;
+  return has('daily:goal:'+d)&&has('daily:move:'+d);
+}
+function useRest(){
+  var weekRest=weekDates().some(function(d){return S.rest.indexOf(ymd(d))>=0;});
+  if(S.rest.indexOf(TODAY)>=0){S.rest=S.rest.filter(function(d){return d!==TODAY;});}
+  else if(!weekRest){S.rest.push(TODAY);}
+  save();render();
+}
+function run(){
+  var n=0,d=NOW;
+  if(!isWin(ymd(d)))d=addDays(d,-1);
+  while(isWin(ymd(d))&&n<400){n++;d=addDays(d,-1);}
+  return n;
+}
+
+/* ---------- Views ---------- */
+function el(h){return h;}
+function rowBtn(k,on,title,desc,xpText,opts){
+  opts=opts||{};
+  return '<button class="row" type="button" data-k="'+k+'" aria-pressed="'+(on?'true':'false')+'"'+(opts.dis?' disabled':'')+'>'+
+    '<span class="chk" aria-hidden="true">&#10003;</span>'+
+    '<span class="rt"><b>'+title+(opts.min?'<span class="tag min">Minimum day</span>':'')+(opts.boss?'<span class="tag boss">Boss</span>':'')+'</b><span>'+desc+'</span></span>'+
+    '<span class="xp">'+xpText+'</span></button>';
+}
+function hud(){
+  var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
+  var pct=nx?(T.total-L.xp)/(nx.xp-L.xp):1,on=Math.floor(pct*20);
+  var cells='';for(var i=0;i<20;i++)cells+='<i'+(i<on?' class="on"':'')+'></i>';
+  $('#hud').innerHTML='<div class="hud-row"><div class="badge" aria-label="Level '+L.n+'"><b>'+L.n+'</b></div>'+
+   '<div class="hud-t"><div class="rank">'+L.t+'</div><div class="sub">'+T.total.toLocaleString()+' XP'+(nx?' &middot; '+(nx.xp-T.total).toLocaleString()+' to '+nx.t:' &middot; max level')+'</div></div></div>'+
+   '<div class="seg" role="img" aria-label="Progress to next level">'+cells+'</div>';
+}
+function vToday(){
+  var h='<h2>Today</h2><p class="lede">Four quests. A minimum day is just the two marked ones, and it still counts as a win.</p><div class="list">';
+  DAILY.forEach(function(q){var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d,'+'+q.xp,{min:q.min});});
+  h+='</div>';
+  var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
+  var weekRest=weekDates().some(function(d){return S.rest.indexOf(ymd(d))>=0;});
+  h+='<div class="card" style="margin-top:14px"><b>'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet.')+'</b>'+
+     '<p class="note">Current run: '+run()+' day'+(run()===1?'':'s')+'. Missing days never removes XP.</p>'+
+     '<div class="btns"><button class="btn alt" type="button" data-act="rest"'+((!rested&&weekRest)?' disabled':'')+'>'+(rested?'Undo rest token':'Use this week’s rest token')+'</button></div>'+
+     '<p class="note">One rest token a week turns a day off into a protected day. Coming back after two empty days earns a +25 XP comeback bonus.</p></div>';
+  if(!storeOK)h+='<div class="warn">Progress cannot be saved in this view. Use the Data tab to copy a backup code.</div>';
+  return h;
+}
+function vWeek(){
+  var h='<h2>This week</h2><div class="week">';
+  var names=['M','T','W','T','F','S','S'];
+  weekDates().forEach(function(d,i){
+    var s=ymd(d),cls='day'+(S.rest.indexOf(s)>=0?' rest':isWin(s)?' win':'')+(s===TODAY?' now':'');
+    h+='<div class="'+cls+'">'+names[i]+'<b>'+d.getDate()+'</b></div>';
+  });
+  var wins=weekDates().filter(function(d){return isWin(ymd(d));}).length;
+  h+='</div><p class="note" style="margin:0 0 6px">Consistency: '+wins+' of 7 days. Green is a win day, amber is a rest day.</p>';
+  h+='<h2>Weekly quests</h2><div class="list">';
+  WEEKLY.forEach(function(q){
+    if(q.count){for(var i=0;i<q.count;i++){var k='w:'+q.id+':'+i+':'+WK;h+=rowBtn(k,has(k),q.t+' '+(i+1)+' of '+q.count,i===0?q.d:'Strength training',  '+'+q.xp);}}
+    else{var k2='w:'+q.id+':0:'+WK;h+=rowBtn(k2,has(k2),q.t,q.d,'+'+q.xp);}
+  });
+  h+='</div><h2>Optional</h2><p class="lede">Pick what sounds fun. Only the first two each week give XP, so there is no point farming them.</p><div class="list">';
+  OPTIONAL.forEach(function(q){var k='opt:'+q.id+':'+WK;h+=rowBtn(k,has(k),q.t,'Explore, create or connect','+20');});
+  return h+'</div>';
+}
+function nodeState(n,tree){
+  var done=has('node:'+n.id);
+  var locked=false,need='';
+  if(n.req){
+    var r=null;TREES.forEach(function(t){t.nodes.forEach(function(x){if(x.id===n.req)r=x;});});
+    if(r&&!has('node:'+r.id)){locked=true;need=r.t;}
+  }
+  return {done:done,locked:locked&&!done,need:need};
+}
+function vQuests(){
+  var h='<h2>Skill trees</h2><p class="lede">Permanent milestones. Each one unlocks once the step before it is done. Boss tags mark the big ones.</p>';
+  TREES.forEach(function(t){
+    h+='<section class="tree"><h3>'+t.n+'</h3><div class="list" style="margin-top:8px">';
+    t.nodes.forEach(function(n){
+      var s=nodeState(n,t);
+      h+=rowBtn('node:'+n.id+'|'+n.xp+'|'+t.a,s.done,n.t,s.locked?'Locked: finish "'+s.need+'" first':(n.boss?'Boss battle':'Milestone'),'+'+n.xp,{dis:s.locked,boss:n.boss});
+    });
+    h+='</div></section>';
+  });
+  return h;
+}
+function vStats(){
+  var T=totals(),h='<h2>Attributes</h2><p class="lede">Starting levels are my estimates. They rise as you earn XP in each area.</p>';
+  ATTRS.forEach(function(a){
+    var x=T.by[a.id]||0,gain=Math.floor(x/250),lvl=Math.min(10,a.base+gain);
+    var pips='';for(var i=0;i<10;i++)pips+='<i class="'+(i<a.base?'on':(i<lvl?'gain':''))+'"></i>';
+    h+='<div class="card attr"><div class="attr-h"><h3>'+a.n+'</h3><span>'+lvl+' / 10</span></div><div class="pips">'+pips+'</div>'+
+      '<p class="note" style="margin:0">'+a.what+'</p><p class="note">Grows with: '+a.how+'<br>Measure it: '+a.meas+'</p></div>';
+  });
+  var L=levelOf(T.total);
+  h+='<h2>Levels</h2><div class="card">';
+  LEVELS.forEach(function(l){
+    var cls='lv'+(l.n===L.n?' cur':(l.n<L.n?' done':''));
+    h+='<div class="'+cls+'"><div class="n">'+l.n+'</div><div><b>'+l.t+'</b> <span class="sub">'+l.xp.toLocaleString()+' XP</span><p>'+l.d+'</p>'+(l.r?'<p><b>'+l.r+'</b></p>':'')+'</div></div>';
+  });
+  return h+'</div>';
+}
+function vData(){
+  var h='<h2>Rules</h2><div class="card"><p class="note" style="margin-top:0">Each action earns XP in one attribute only, so nothing counts twice. Daily quests give at most 85 XP a day. XP is never taken away. Weekly optional quests stop paying after two. Levels get further apart as you go.</p></div>';
+  h+='<h2>Backup</h2><p class="lede">Progress is saved in this browser on this device. Copy the code to keep a spare, or paste one to restore.</p>';
+  h+='<textarea id="code" aria-label="Backup code" spellcheck="false"></textarea><div class="btns"><button class="btn" type="button" data-act="copy">Copy backup</button><button class="btn alt" type="button" data-act="restore">Restore from code</button></div><p class="note" id="msg" role="status"></p>';
+  h+='<h2>Reset</h2><div class="btns"><button class="btn alt" type="button" data-act="reset">Reset all progress</button></div>';
+  return h;
+}
+var VIEWS={today:vToday,week:vWeek,quests:vQuests,stats:vStats,data:vData};
+function $(s){return document.querySelector(s);}
+function render(){
+  hud();
+  $('#view').innerHTML=VIEWS[tab]();
+  $('#nav').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'"'+(t[0]===tab?' aria-current="page"':'')+'>'+t[1]+'</button>';}).join('');
+  if(tab==='data'){$('#code').value=JSON.stringify(S);}
+}
+var pendingReset=false;
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;pendingReset=false;render();window.scrollTo(0,0);return;}
+  if(b.dataset.k){
+    var k=b.dataset.k;
+    if(k.indexOf('daily:')===0){var id=k.split(':')[1];var q=DAILY.filter(function(x){return x.id===id;})[0];toggle(k,q.xp,q.a);}
+    else if(k.indexOf('w:')===0){var wid=k.split(':')[1];var wq=WEEKLY.filter(function(x){return x.id===wid;})[0];toggle(k,wq.xp,wq.a);}
+    else if(k.indexOf('opt:')===0){toggle(k,20,'social',{wk:WK});}
+    else if(k.indexOf('node:')===0){var p=k.split('|');toggle(p[0],parseInt(p[1],10),p[2]);}
+    return;
+  }
+  var act=b.dataset.act;
+  if(act==='rest'){useRest();}
+  else if(act==='copy'){
+    var ta=$('#code'),m=$('#msg');ta.select();
+    try{navigator.clipboard.writeText(ta.value).then(function(){m.textContent='Copied.';},function(){m.textContent='Copy blocked. Select the text above and copy it by hand.';});}
+    catch(e){m.textContent='Copy blocked. Select the text above and copy it by hand.';}
+  }
+  else if(act==='restore'){
+    var m2=$('#msg');
+    try{var o=JSON.parse($('#code').value);if(!valid(o))throw 0;S=o;save();render();$('#msg').textContent='Restored.';}
+    catch(e){m2.textContent='That code is not valid. Paste the full backup text and try again.';}
+  }
+  else if(act==='reset'){
+    if(!pendingReset){pendingReset=true;b.textContent='Tap again to erase everything';}
+    else{S={ev:[],rest:[]};pendingReset=false;save();render();}
+  }
+});
+function start(d){if(d&&d.tab&&VIEWS[d.tab])tab=d.tab;load();render();}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return {tab:tab};});}catch(e){}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start);}
+else{start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body>
+</html>
