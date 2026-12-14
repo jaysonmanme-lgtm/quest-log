@@ -129,6 +129,34 @@ textarea{width:100%;min-height:96px;background:var(--panel);color:var(--ink);bor
 .lvl-d{color:#cfd6e2;margin:6px 0 16px}
 .seg.pulse i.on{animation:segp .7s ease-out}
 @keyframes segp{0%{filter:brightness(2)}100%{filter:none}}
+.wide{width:100%;margin-top:12px}
+.nm{margin:12px 0;border:1.5px solid var(--amber);background:var(--panel);border-radius:12px;padding:16px;box-shadow:0 0 0 3px var(--amber-soft)}
+.nm-k{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--amber)}
+.nm-t{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.15;margin:4px 0}
+.nm-w{margin:0 0 10px;color:var(--mute,inherit);opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{font-size:13px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--amber-soft);color:var(--amber)}
+.chip.hit{background:rgba(196,55,43,.14);color:var(--hit)}
+.chip.t{background:var(--teal-soft);color:var(--teal)}
+.btn.big{width:100%;font-family:var(--display);font-size:19px;letter-spacing:.1em;min-height:56px}
+.nm-lv{margin-top:14px;font-size:13px}
+.nm-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.nm-bar i{display:block;height:100%;background:var(--amber);border-radius:6px;transition:width .5s}
+.en{display:flex;gap:6px;margin-top:12px;align-items:center;font-size:13px;flex-wrap:wrap}
+.enb{background:transparent;border:1px solid var(--line);color:inherit;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.enb[aria-pressed="true"]{background:var(--amber);color:#111;border-color:var(--amber);font-weight:600}
+.qs-ov{position:fixed;inset:0;z-index:75;background:rgba(5,6,10,.82);display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s ease-out}
+.qs-box{width:100%;max-width:560px;background:var(--panel);border-radius:16px 16px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));border-top:2px solid var(--amber)}
+.qs-step{font-family:var(--display);font-size:12px;letter-spacing:.18em;color:var(--amber);font-weight:700}
+.qs-txt{font-size:21px;font-weight:600;margin:8px 0 14px;line-height:1.3}
+.qs-dots{display:flex;gap:5px;margin-bottom:6px}
+.qs-dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.qs-dots i.on{background:var(--amber)}
+.qs-box a.btn{display:block;text-align:center;text-decoration:none;margin-bottom:10px;padding:12px 16px;border-radius:8px}
+.rv{position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:65;max-width:560px;margin:0 auto;background:var(--panel);border:1.5px solid var(--teal);border-radius:14px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);animation:fadein .3s ease-out}
+.rv b.h{font-family:var(--display);font-size:20px;letter-spacing:.05em;color:var(--teal);text-transform:uppercase}
+.rv p{margin:4px 0}
+.rv .nx{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
 </style>
 
@@ -336,8 +364,8 @@ function run(){
 
 /* ---------- Feel: haptics, motion, Lottie ---------- */
 var FXKEY='femi-quest-log-fx';
-var FX={haptics:true,motion:!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)};
-try{var fr=localStorage.getItem(FXKEY);if(fr){var fo=JSON.parse(fr);if(typeof fo.haptics==='boolean')FX.haptics=fo.haptics;if(typeof fo.motion==='boolean')FX.motion=fo.motion;}}catch(e){}
+var FX={sound:false,haptics:true,motion:!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)};
+try{var fr=localStorage.getItem(FXKEY);if(fr){var fo=JSON.parse(fr);if(typeof fo.haptics==='boolean')FX.haptics=fo.haptics;if(typeof fo.motion==='boolean')FX.motion=fo.motion;if(typeof fo.sound==='boolean')FX.sound=fo.sound;}}catch(e){}
 function saveFX(){try{localStorage.setItem(FXKEY,JSON.stringify(FX));}catch(e){}}
 function buzz(p){if(!FX.haptics)return;try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 var FXQ=null,lastRect=null,live=0;
@@ -396,19 +424,19 @@ function levelUp(L){
   var o=document.createElement('div');o.className='lvl-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Level up');
   o.innerHTML='<div class="lvl-box"><div class="lvl-badge"><b>'+L.n+'</b></div><div class="lvl-t">Level up</div><div class="lvl-t" style="font-size:20px;color:var(--amber)">'+L.t+'</div><p class="lvl-d">'+L.d+'</p>'+(L.r?'<p class="lvl-d"><b>'+L.r+'</b></p>':'')+'<button class="btn" type="button" id="lvlok">Continue</button></div>';
   document.body.appendChild(o);
-  var ok=o.querySelector('#lvlok');ok.addEventListener('click',function(){o.remove();});ok.focus();
+  var ok=o.querySelector('#lvlok');ok.addEventListener('click',function(){o.remove();if(pendingReveal){var p=pendingReveal;pendingReveal=null;setTimeout(function(){showReveal(p);},250);}});ok.focus();
   lot(lConfetti(),0,0,window.innerWidth,window.innerHeight);
-  buzz([40,50,40,50,160]);
+  buzz([40,50,40,50,160]);sfx('lvl');
 }
 function snap(){return {lvl:levelOf(totals().total).n,win:isWin(TODAY),round:bossRound()};}
 function mkFx(B,added,k,dmg){
   var L=levelOf(totals().total);
-  return {k:k,added:added,dmg:dmg||0,round:bossRound()>B.round,lvl:L.n>B.lvl?L:null,win:isWin(TODAY)&&!B.win};
+  return {info:(function(){var r=null;S.ev.forEach(function(e){if(e.k===k)r=e;});return r;})(),k:k,added:added,dmg:dmg||0,round:bossRound()>B.round,lvl:L.n>B.lvl?L:null,win:isWin(TODAY)&&!B.win};
 }
 function runFx(){
   var q=FXQ;FXQ=null;
   if(!q||!q.added)return;
-  buzz(q.dmg?[18,30,34]:12);
+  var isB=q.k.indexOf('boss:')===0;buzz(q.dmg?[18,30,34]:12);sfx(q.dmg?'hit':'tick');
   var r=lastRect;
   if(r&&FX.motion)burstAt(r.left+36,r.top+r.height/2,120,q.dmg?RED:AMBER);
   var rows=document.querySelectorAll('.row');
@@ -421,10 +449,11 @@ function runFx(){
     var br=bx.getBoundingClientRect();lot(lSlash(),br.left+br.width/2-150,br.top+br.height/2-150,300,300);
     var v=document.createElement('div');v.className='vig';document.body.appendChild(v);setTimeout(function(){v.remove();},500);
   }
-  if(q.round){lot(lConfetti(),0,0,window.innerWidth,window.innerHeight);buzz([40,50,40,50,120]);toast('Round cleared +'+ROUND_BONUS+' XP');}
-  if(q.win&&!q.round){toast('Win day. Nicely done.');buzz([20,40,20]);}
+  if(q.round){lot(lConfetti(),0,0,window.innerWidth,window.innerHeight);buzz([40,50,40,50,120]);sfx('win');if(isB)toast('Round cleared +'+ROUND_BONUS+' XP');}
+  if(q.win&&!q.round){if(isB)toast('Win day. Nicely done.');buzz([20,40,20]);sfx('win');}
   var sg=document.querySelector('.seg');if(sg&&FX.motion){sg.classList.add('pulse');setTimeout(function(){sg.classList.remove('pulse');},800);}
-  if(q.lvl){var L=q.lvl;setTimeout(function(){levelUp(L);},q.round?1100:350);}
+  if(q.lvl){var L=q.lvl;if(!isB)pendingReveal=q;setTimeout(function(){levelUp(L);},q.round?1100:350);}
+  else if(!isB){setTimeout(function(){showReveal(q);},q.round?1500:750);}
 }
 
 /* ---------- Views ---------- */
@@ -455,20 +484,144 @@ function bossCard(){
    '<div class="sub">'+hp.toLocaleString()+' / '+BOSS_HP.toLocaleString()+' HP &middot; '+bossHits()+' hits &middot; '+r+' round'+(r===1?'':'s')+' cleared</div>'+
    '<div class="btns"><button class="btn" type="button" data-act="reply">Got a reply (-100)</button><button class="btn" type="button" data-act="interview">Interview booked (-250)</button><button class="btn alt" type="button" data-act="undohit">Undo last reply or interview</button></div></section>';
 }
-function nextUp(){
-  var T=totals().total,L=levelOf(T),nx=LEVELS[L.n]||null;
-  var steps=DAILY.filter(function(q){return q.dmg&&!has('daily:'+q.id+':'+TODAY);});
-  var line=steps.length?'Next hit: '+steps[0].t+' (-'+steps[0].dmg+' HP)':'Goal block done. The boss felt that.';
-  var lv=nx?(nx.xp-T).toLocaleString()+' XP to '+nx.t:'Max level';
-  return '<div class="card" style="margin-top:12px"><b>'+line+'</b><p class="note">'+lv+'</p></div>';
+/* ---------- Next Move Loop ---------- */
+var EKEY='femi-quest-log-energy',energy='normal',showAll=false,QS=null,pendingReveal=null;
+try{var e0=localStorage.getItem(EKEY);if(e0==='low'||e0==='normal'||e0==='high')energy=e0;}catch(e){}
+var LI='https://www.linkedin.com/jobs/search/?keywords=';
+var GUIDE={
+ g1:{why:'Choosing the role first makes everything after it easy.',steps:[
+  {t:'Open a job board. Pick one below.',links:[['CrowdStrike Sales Technical Intern','https://www.gradcracker.com/hub/1199/crowdstrike/work-placement-internship/87497/sales-technical-intern'],['Search security pre-sales internships',LI+'security%20pre-sales%20intern&location=United%20Kingdom'],['Search security SDR graduate roles',LI+'graduate%20security%20sales%20development&location=United%20Kingdom']]},
+  {t:'Choose ONE role that fits security sales or pre-sales.'},
+  {t:'Save the job title and company name in your notes.'}]},
+ g2:{why:'A tailored CV gets read. A generic one gets skipped.',steps:[
+  {t:'Open your CV and the job ad side by side.'},
+  {t:'Rewrite the top three lines to use the ad’s own words.'},
+  {t:'Save it as a new copy named with the company.'}]},
+ g3:{why:'This is the move that actually hurts the boss.',steps:[
+  {t:'Open the application page for your chosen role.'},
+  {t:'Upload the tailored CV and fill in the form.'},
+  {t:'Read your answers once. Then press Submit.'}]},
+ g4:{why:'Replies come from people, not portals.',steps:[
+  {t:'Find a recruiter or someone on the team.',links:[['Search recruiters on LinkedIn','https://www.linkedin.com/search/results/people/?keywords=cybersecurity%20recruiter']]},
+  {t:'Write two lines: who you are, the role you applied for, one question.'},
+  {t:'Send it.'}]},
+ learn:{why:'AWS is your edge and your backup plan.',steps:[
+  {t:'Set a 45 minute timer.'},
+  {t:'Study one AWS topic and write notes as you go.'},
+  {t:'Close the notes. Write down what you remember.'}]},
+ move:{why:'Everything else gets easier after you move.',steps:[
+  {t:'Pick one: walk, ride or lift.'},
+  {t:'Shoes on. Twenty minutes. Go.'}]},
+ sleep:{why:'Tomorrow’s you starts tonight.',steps:[
+  {t:'Phone on charge, out of reach.'},{t:'Lights out.'}]},
+ follow:{why:'You applied this week. Chase it.',steps:[
+  {t:'Open your sent applications and messages.'},
+  {t:'Pick two with no reply yet.'},
+  {t:'Send each a short, polite follow-up.'}]},
+ gym:{why:'Strength is a skill that compounds.',steps:[{t:'Get to the gym or set up at home.'},{t:'Finish your session. Then come back and tap done.'}]},
+ ride:{why:'A long easy ride clears your head.',steps:[{t:'Choose a route.'},{t:'Ride easy. Mark it when you are back.'}]},
+ social:{why:'Planned time with people keeps you steady.',steps:[{t:'Pick one person and one activity.'},{t:'Send the message with a date and time.'}]},
+ review:{why:'Ten minutes now saves a bad week later.',steps:[{t:'List applications sent, replies, and workouts.'},{t:'Pick one thing to fix next week.'}]}
+};
+function sumAtt(id){return ATTRS.filter(function(a){return a.id===id;})[0];}
+function mk(id,k,dk,t,xp,a,dmg){return {id:id,k:k,dk:dk,t:t,xp:xp,a:a,dmg:dmg||0};}
+function dqm(id){var q=DAILY.filter(function(x){return x.id===id;})[0],k='daily:'+id+':'+TODAY;return has(k)?null:mk(id,k,k,q.t,q.xp,q.a,q.dmg);}
+function wqm(id,i){var q=WEEKLY.filter(function(x){return x.id===id;})[0],k='w:'+id+':'+(i||0)+':'+WK;return has(k)?null:mk(id,k,k,q.t+(q.count?' '+((i||0)+1)+' of '+q.count:''),q.xp,q.a,0);}
+function appsThisWeek(){var w=weekDates().map(ymd);return S.ev.filter(function(e){return e.k.indexOf('daily:g3:')===0&&w.indexOf(e.d)>=0;}).length;}
+function nextMove(){
+  var hr=new Date().getHours(),ord,m=null,i;
+  ord=energy==='low'?['g1','move','g4']:energy==='high'?['g1','g2','g3','g4','learn','move']:['g1','g2','g3','g4','move','learn'];
+  for(i=0;i<ord.length&&!m;i++)m=dqm(ord[i]);
+  if(!m&&energy!=='low'){
+    if(appsThisWeek()>0)m=wqm('follow',0);
+    for(i=0;i<3&&!m&&energy!=='low';i++)m=wqm('gym',i);
+    if(!m)m=wqm('social',0);
+    if(!m&&energy==='high')m=wqm('ride',0);
+    if(!m&&NOW.getDay()===0)m=wqm('review',0);
+  }
+  if(!m&&hr>=20)m=dqm('sleep');
+  if(!m&&energy!=='low'){
+    TREES.forEach(function(t){t.nodes.forEach(function(n){if(m)return;var s=nodeState(n,t);if(!s.done&&!s.locked&&n.id!=='c8'){m=mk('node',  'node:'+n.id,'node:'+n.id+'|'+n.xp+'|'+t.a,n.t,n.xp,t.a,0);}});});
+  }
+  return m;
 }
+function lvlLine(add){
+  var T=totals().total,L=levelOf(T),nx=LEVELS[L.n]||null;
+  if(!nx)return {txt:'Max level reached.',pct:100,up:false};
+  var rem=nx.xp-T;
+  return {txt:(add&&add>=rem)?'This quest levels you up to '+nx.t+'.':(rem.toLocaleString()+' XP to Level '+nx.n+', '+nx.t),pct:Math.round((T-L.xp)/(nx.xp-L.xp)*100),up:!!(add&&add>=rem),nx:nx};
+}
+function chipsFor(m){
+  var at=sumAtt(m.a),h='<span class="chip">+'+m.xp+' XP</span>';
+  if(m.dmg)h+='<span class="chip hit">-'+m.dmg+' boss HP</span>';
+  if(at)h+='<span class="chip t">'+at.n+' +'+m.xp+'</span>';
+  return h;
+}
+function nextMoveCard(){
+  var m=nextMove(),lv=lvlLine(m&&m.xp),h;
+  var en='<div class="en"><span>Energy today</span>'+['low','normal','high'].map(function(v){return '<button class="enb" type="button" data-act="en" data-v="'+v+'" aria-pressed="'+(energy===v?'true':'false')+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>';}).join('')+'</div>';
+  var bar='<div class="nm-lv">'+lv.txt+(lv.nx&&lv.nx.r?' &middot; '+lv.nx.r.replace('Reward: ','Prize: '):'')+'<div class="nm-bar"><i style="width:'+lv.pct+'%"></i></div></div>';
+  if(!m){
+    h='<section class="nm"><div class="nm-k">NEXT MOVE</div><div class="nm-t">All clear for now</div><p class="nm-w">'+(energy==='low'?'That is a real win on a low-energy day. Rest is allowed.':'You have cleared everything on the list. Rest, or pick something from All quests.')+'</p>'+bar+en+'</section>';
+    return h;
+  }
+  var g=GUIDE[m.id]||{why:'A milestone on your skill tree.'};
+  return '<section class="nm" id="nm"><div class="nm-k">NEXT MOVE</div><div class="nm-t">'+m.t+'</div><p class="nm-w">'+g.why+'</p><div class="chips">'+chipsFor(m)+'</div><button class="btn big" type="button" data-act="begin">Begin quest</button>'+bar+en+'</section>';
+}
+function closeQS(){var o=$('#qs');if(o)o.remove();QS=null;}
+function drawQS(){
+  var o=$('#qs');if(!o){o=document.createElement('div');o.id='qs';o.className='qs-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Quest steps');document.body.appendChild(o);}
+  var g=GUIDE[QS.m.id]||{steps:[{t:'Do it: '+QS.m.t},{t:'Come back and mark it complete.'}]},st=g.steps,n=st.length,i=QS.i,s=st[i],last=i===n-1,h='';
+  h+='<div class="qs-box"><div class="qs-dots">';
+  for(var d=0;d<n;d++)h+='<i'+(d<=i?' class="on"':'')+'></i>';
+  h+='</div><div class="qs-step">'+QS.m.t.toUpperCase()+' &middot; STEP '+(i+1)+' OF '+n+'</div><div class="qs-txt">'+s.t+'</div>';
+  if(s.links)s.links.forEach(function(l){h+='<a class="btn alt" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>';});
+  h+='<button class="btn big" type="button" data-act="'+(last?'qsdone':'qsnext')+'">'+(last?'Complete quest':'Done, next')+'</button>';
+  h+='<div class="btns"><button class="btn alt" type="button" data-act="qsback"'+(i?'':' disabled')+'>Back</button><button class="btn alt" type="button" data-act="qsclose">Not now</button></div></div>';
+  o.innerHTML=h;
+}
+function beginQuest(m){if(!m)return;closeRV();QS={m:m,i:0};drawQS();buzz(10);sfx('tick');}
+function closeRV(){var r=$('#rv');if(r)r.remove();}
+function comboN(){return S.ev.filter(function(e){return e.d===TODAY&&e.k.indexOf('boss:')!==0&&e.k.indexOf('daily:')===0||e.d===TODAY&&e.k.indexOf('w:')===0;}).length;}
+function showReveal(q){
+  closeRV();
+  var e=q.info||{},at=sumAtt(e.a),nm=nextMove(),lv=lvlLine(0),c=comboN(),h='';
+  h+='<div class="rv" id="rv" role="status"><b class="h">Quest complete</b>';
+  h+='<p><b>+'+(e.xp||0)+' XP</b>'+(e.dmg?' &middot; '+e.dmg+' damage to the boss':'')+(at?' &middot; '+at.n+' +'+(e.xp||0):'')+'</p>';
+  if(q.round)h+='<p><b>Round cleared. +'+ROUND_BONUS+' XP bonus.</b></p>';
+  if(q.win)h+='<p><b>Win day.</b> Today counted.</p>';
+  if(c>=3)h+='<p>Combo x'+c+' today.</p>';
+  h+='<p>'+lv.txt+'</p>';
+  if(nm){h+='<div class="nx">Your next move: <b>'+nm.t+'</b><div class="chips" style="margin:6px 0">'+chipsFor(nm)+'</div><div class="btns"><button class="btn" type="button" data-act="rvbegin">Begin it</button><button class="btn alt" type="button" data-act="rvclose">Done for now</button></div></div>';}
+  else{h+='<div class="nx">Nothing else on your list. Rest well.<div class="btns"><button class="btn alt" type="button" data-act="rvclose">Close</button></div></div>';}
+  h+='</div>';
+  var d=document.createElement('div');d.innerHTML=h;document.body.appendChild(d.firstChild);
+}
+function doKey(k){
+  if(k.indexOf('daily:')===0){var id=k.split(':')[1];var q=DAILY.filter(function(x){return x.id===id;})[0];toggle(k,q.xp,q.a,q.dmg?{dmg:q.dmg}:null);}
+  else if(k.indexOf('w:')===0){var wid=k.split(':')[1];var wq=WEEKLY.filter(function(x){return x.id===wid;})[0];toggle(k,wq.xp,wq.a);}
+  else if(k.indexOf('opt:')===0){toggle(k,20,'social',{wk:WK});}
+  else if(k.indexOf('node:')===0){var p=k.split('|');toggle(p[0],parseInt(p[1],10),p[2]);}
+}
+/* ---------- sound ---------- */
+var AC=null;
+function tone(f,t0,d,type,v){try{var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,AC.currentTime+t0);g.gain.exponentialRampToValueAtTime(v||0.08,AC.currentTime+t0+0.01);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t0+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+d+0.02);}catch(e){}}
+function sfx(n){
+  if(!FX.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){return;}
+  if(n==='tick'){tone(660,0,0.08);tone(880,0.07,0.1);}
+  else if(n==='hit'){tone(170,0,0.14,'sawtooth',0.07);tone(110,0.05,0.18,'square',0.05);}
+  else if(n==='win'||n==='lvl'){[523,659,784,1047].forEach(function(f,i){tone(f,i*0.1,0.22,'triangle',0.09);});}
+}
+
 function vToday(){
-  var h=bossCard()+nextUp();
-  h+='<h2>Goal block</h2><p class="lede">Four hits on the boss. Submit and message are the minimum.</p><div class="list">';
+  var h=nextMoveCard()+bossCard();
+  h+='<button class="btn alt wide" type="button" data-act="all">'+(showAll?'Hide full list':'See all quests today')+'</button>';
+  if(showAll){h+='<h2>Goal block</h2><p class="lede">Four hits on the boss. Submit and message are the minimum.</p><div class="list">';
   DAILY.forEach(function(q){if(!q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d+' &middot; -'+q.dmg+' HP','+'+q.xp+' XP',{min:q.min});});
   h+='</div><h2>Rest of today</h2><div class="list">';
   DAILY.forEach(function(q){if(q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d,'+'+q.xp+' XP',{min:q.min});});
-  h+='</div>';
+  h+='</div>';}
   var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
   var weekRest=weekDates().some(function(d){return S.rest.indexOf(ymd(d))>=0;});
   h+='<div class="card" style="margin-top:14px"><b>'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet.')+'</b>'+
@@ -535,7 +688,7 @@ function vStats(){
 }
 function vData(){
   var h='<h2>Rules</h2><div class="card"><p class="note" style="margin-top:0">Each action earns XP in one attribute only, so nothing counts twice. Daily quests give at most 85 XP a day. The Gatekeeper boss loses health from each goal-block step, reply and interview, Clear a round for a +200 XP bonus. Only an internship offer ends the fight. XP is never taken away. Weekly optional quests stop paying after two. Levels get further apart as you go.</p></div>';
-  h+='<h2>Feel</h2><div class="btns"><button class="btn alt" type="button" data-act="fxh">Haptics: '+(FX.haptics?'On':'Off')+'</button><button class="btn alt" type="button" data-act="fxm">Effects: '+(FX.motion?'On':'Off')+'</button></div><p class="note">Haptics buzz your phone on taps and hits, and work on Android. Effects are the animations.</p>';
+  h+='<h2>Feel</h2><div class="btns"><button class="btn alt" type="button" data-act="fxh">Haptics: '+(FX.haptics?'On':'Off')+'</button><button class="btn alt" type="button" data-act="fxm">Effects: '+(FX.motion?'On':'Off')+'</button><button class="btn alt" type="button" data-act="fxs">Sound: '+(FX.sound?'On':'Off')+'</button></div><p class="note">Haptics buzz your phone on taps and hits, and work on Android. Effects are the animations.</p>';
   h+='<h2>Backup</h2><p class="lede">Progress is saved in this browser on this device. Copy the code to keep a spare, or paste one to restore.</p>';
   h+='<textarea id="code" aria-label="Backup code" spellcheck="false"></textarea><div class="btns"><button class="btn" type="button" data-act="copy">Copy backup</button><button class="btn alt" type="button" data-act="restore">Restore from code</button></div><p class="note" id="msg" role="status"></p>';
   h+='<h2>Reset</h2><div class="btns"><button class="btn alt" type="button" data-act="reset">Reset all progress</button></div>';
@@ -559,15 +712,21 @@ document.addEventListener('click',function(ev){
   }
   lastRect=b.getBoundingClientRect();
   if(b.dataset.k){
-    var k=b.dataset.k;
-    if(k.indexOf('daily:')===0){var id=k.split(':')[1];var q=DAILY.filter(function(x){return x.id===id;})[0];toggle(k,q.xp,q.a,q.dmg?{dmg:q.dmg}:null);}
-    else if(k.indexOf('w:')===0){var wid=k.split(':')[1];var wq=WEEKLY.filter(function(x){return x.id===wid;})[0];toggle(k,wq.xp,wq.a);}
-    else if(k.indexOf('opt:')===0){toggle(k,20,'social',{wk:WK});}
-    else if(k.indexOf('node:')===0){var p=k.split('|');toggle(p[0],parseInt(p[1],10),p[2]);}
+    doKey(b.dataset.k);
     return;
   }
   var act=b.dataset.act;
-  if(act==='rest'){useRest();buzz(20);}
+  if(act==='begin'){beginQuest(nextMove());}
+  else if(act==='qsnext'){QS.i++;drawQS();buzz(8);sfx('tick');}
+  else if(act==='qsback'){if(QS.i>0)QS.i--;drawQS();}
+  else if(act==='qsclose'){closeQS();}
+  else if(act==='qsdone'){var dk=QS.m.dk;closeQS();doKey(dk);}
+  else if(act==='rvclose'){closeRV();}
+  else if(act==='rvbegin'){beginQuest(nextMove());}
+  else if(act==='all'){showAll=!showAll;render();}
+  else if(act==='en'){energy=b.dataset.v;try{localStorage.setItem(EKEY,energy);}catch(e){}render();buzz(8);}
+  else if(act==='fxs'){FX.sound=!FX.sound;saveFX();render();sfx('tick');}
+  else if(act==='rest'){useRest();buzz(20);}
   else if(act==='fxh'){FX.haptics=!FX.haptics;saveFX();render();buzz(40);}
   else if(act==='fxm'){FX.motion=!FX.motion;saveFX();render();}
   else if(act==='reply'){addBoss('reply',40,100);}
