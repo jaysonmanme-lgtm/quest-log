@@ -407,6 +407,9 @@ try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.
 if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start);}
 else{start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+function checkDay(){var n=new Date();if(ymd(n)!==TODAY){NOW=n;TODAY=ymd(n);WK=ymd(monday(n));render();}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkDay();});
+setInterval(checkDay,60000);
 </script>
 </body>
 </html>
