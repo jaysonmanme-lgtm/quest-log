@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quest log</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#11151c">
+<meta name="theme-color" content="#121316">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,21 +13,10 @@
 <style>
 /* Layout idea: a bike-computer instrument cluster. Segmented amber readout up top, task rows below, bottom tab bar. */
 :root{
-  --bg:#eef1f6; --panel:#ffffff; --line:#d6dce6; --ink:#161b24; --mute:#5b6678;
-  --amber:#b86e00; --amber-soft:#f6e3c2; --teal:#0f8f78; --teal-soft:#cfeee7; --lock:#9aa4b5; --hit:#c4372b;
+  --bg:#121316; --panel:#202228; --line:#2f323a; --ink:#F1EFE9; --mute:#a9a79f;
+  --amber:#FFB547; --amber-soft:rgba(255,181,71,.14); --teal:#8fd0b0; --teal-soft:rgba(143,208,176,.14); --lock:#5d6068; --hit:#ff6b5b;
   --display:'Chakra Petch','Arial Narrow',system-ui,sans-serif;
   --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#11151c; --panel:#1a212b; --line:#2a3340; --ink:#e9edf3; --mute:#97a3b6;
-    --amber:#f2b441; --amber-soft:#3a2d12; --teal:#3fc6a8; --teal-soft:#123830; --lock:#566175; --hit:#ff6b5b;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#11151c; --panel:#1a212b; --line:#2a3340; --ink:#e9edf3; --mute:#97a3b6;
-  --amber:#f2b441; --amber-soft:#3a2d12; --teal:#3fc6a8; --teal-soft:#123830; --lock:#566175; --hit:#ff6b5b;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -157,6 +146,66 @@ textarea{width:100%;min-height:96px;background:var(--panel);color:var(--ink);bor
 .rv b.h{font-family:var(--display);font-size:20px;letter-spacing:.05em;color:var(--teal);text-transform:uppercase}
 .rv p{margin:4px 0}
 .rv .nx{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+:root{--gold:#D6AC65;--gold-soft:rgba(214,172,101,.14)}
+body{background:radial-gradient(120% 55% at 50% -8%,rgba(214,172,101,.17),transparent 62%),radial-gradient(90% 45% at 105% 108%,rgba(255,181,71,.08),transparent 60%),var(--bg);background-attachment:fixed;background-repeat:no-repeat}
+.card,.row,.boss,.nm,.qs-box,.rv,.day,.tile{background:linear-gradient(180deg,#25272e,#1d1f25);border-color:rgba(241,239,233,.08)}
+.row[aria-pressed="true"]{background:linear-gradient(180deg,rgba(143,208,176,.16),rgba(143,208,176,.08));border-color:rgba(143,208,176,.5)}
+.hud{background:rgba(18,19,22,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(241,239,233,.06);padding:12px 0}
+.top{display:flex;align-items:center;gap:12px}
+.top svg{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 10px rgba(214,172,101,.35))}
+.top-m{flex:1;min-width:0}
+.top-t{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.08em;line-height:1}
+.top-s{font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-top:3px}
+.badge.sm{width:44px;height:44px}.badge.sm b{font-size:20px}
+.badge{background:var(--gold-soft);border-color:var(--gold)}
+.badge b,.xp,.attr-h span,.lvl-badge b,.lv.cur .n,.lv.done .n{color:var(--gold)}
+.lvl-badge{background:var(--gold-soft);border-color:var(--gold)}
+.seg i.on,.pips i.on{background:var(--gold)}
+.chip{background:var(--gold-soft);color:var(--gold)}
+.camp{margin:20px 0 4px}
+.camp-k{display:flex;justify-content:space-between;font-family:var(--display);font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--gold);text-transform:uppercase}
+.camp-k span:last-child{color:var(--mute)}
+.camp h1{font-family:var(--display);font-size:36px;line-height:1.05;margin:8px 0 4px;font-weight:700}
+.camp p{margin:0;color:var(--mute)}
+.btn{background:linear-gradient(180deg,#ffc562,#ffb547);box-shadow:0 8px 22px -10px rgba(255,181,71,.7);border-radius:10px}
+.btn.alt{background:transparent;box-shadow:none;color:var(--ink);border:1px solid rgba(241,239,233,.16)}
+.btns.sm .btn{padding:8px 12px;min-height:40px;font-size:14px}
+.nm{border:1px solid rgba(255,181,71,.38);box-shadow:0 0 44px -14px rgba(255,181,71,.45)}
+.nm-h{display:flex;justify-content:space-between;align-items:center}
+.nm-k{background:rgba(143,208,176,.14);color:#8fd0b0;padding:4px 10px;border-radius:999px;letter-spacing:.14em;font-size:12px}
+.nm-time{font-family:var(--display);font-size:13px;letter-spacing:.1em;color:var(--mute);font-weight:600}
+.nm-t{font-size:28px;margin:12px 0 6px}
+.nm-w{color:var(--mute);opacity:1}
+.nm-row{display:flex;justify-content:space-between;font-family:var(--display);font-weight:700;font-size:19px;border-top:1px solid rgba(241,239,233,.08);padding:14px 0 0;margin:14px 0 14px;text-transform:uppercase}
+.nm-row span:last-child{color:var(--gold)}
+.hp{height:12px;border-radius:7px;background:rgba(241,239,233,.1)}
+.hp i{background:linear-gradient(90deg,#a97d38,var(--gold));border-radius:7px;box-shadow:0 0 14px rgba(214,172,101,.5)}
+.boss{margin-top:12px}
+.boss-s{color:var(--amber)}
+.boss-n{font-size:24px}
+.pct{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.pct b{color:var(--gold);font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tile{border:1px solid rgba(241,239,233,.08);border-radius:12px;padding:14px}
+.tile small{display:block;font-family:var(--display);font-size:12px;letter-spacing:.12em;color:var(--mute);text-transform:uppercase;font-weight:600}
+.tile b{display:block;font-family:var(--display);font-size:34px;line-height:1.1;margin-top:6px;color:var(--gold)}
+.tile.n b{color:var(--ink)}
+.status{margin-top:14px;text-align:center;color:var(--mute);font-size:14px}
+.nav{background:rgba(24,25,30,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(241,239,233,.07)}
+.nav div{grid-template-columns:repeat(4,1fr)}
+.nav button[aria-current="page"]{color:var(--gold);box-shadow:inset 0 2px 0 var(--gold)}
+.float{color:var(--amber)}
+.fl{position:absolute;font-family:var(--display);font-weight:700;font-size:22px;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.6);animation:rise 1s ease-out forwards}
+.lvl-t{color:var(--ink)}.lvl-d{color:var(--mute)}
+.chk{border-color:rgba(241,239,233,.25)}
+.row[aria-pressed="true"] .chk{background:#8fd0b0;border-color:#8fd0b0;color:#121316}
+.tag.min{background:rgba(143,208,176,.14);color:#8fd0b0}
+.hist{display:flex;align-items:flex-end;gap:8px;height:120px;margin:10px 0 4px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--mute)}
+.hist i{display:block;background:linear-gradient(180deg,var(--gold),#a97d38);border-radius:4px 4px 0 0;min-height:3px;margin-bottom:4px}
+.char{text-align:center;padding:18px 0 6px}
+.char .badge{width:96px;height:96px;margin:0 auto 10px}.char .badge b{font-size:44px}
+.char h1{font-family:var(--display);font-size:30px;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 2px}
+.char p{margin:0;color:var(--mute)}
 .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
 </style>
 
@@ -254,7 +303,7 @@ var LEVELS=[
  {n:9,xp:50000,t:'Advisor',d:'People pay for your judgement.',r:'Reward: a big milestone you pick'},
  {n:10,xp:75000,t:'Founder',d:'You own something that works without constant effort.',r:'Reward: the life you were aiming at'}
 ];
-var TABS=[['today','Today'],['week','Week'],['quests','Quests'],['stats','Stats'],['data','Data']];
+var TABS=[['today','Home'],['quests','Quests'],['stats','Progress'],['data','Character']];
 
 /* ---------- State ---------- */
 var KEY='femi-quest-log-v1';
@@ -439,6 +488,7 @@ function runFx(){
   var isB=q.k.indexOf('boss:')===0;buzz(q.dmg?[18,30,34]:12);sfx(q.dmg?'hit':'tick');
   var r=lastRect;
   if(r&&FX.motion)burstAt(r.left+36,r.top+r.height/2,120,q.dmg?RED:AMBER);
+  if(q.info&&r&&FX.motion){var fl=document.createElement('div');fl.className='fl';fl.textContent='+'+q.info.xp+' XP';fl.style.left=Math.max(8,r.right-80)+'px';fl.style.top=Math.max(8,r.top)+'px';var fxe=$('#fx');if(fxe){fxe.appendChild(fl);setTimeout(function(){fl.remove();},1000);}}
   var rows=document.querySelectorAll('.row');
   for(var i=0;i<rows.length;i++){if(rows[i].dataset.k&&rows[i].dataset.k.split('|')[0]===q.k){var c=rows[i].querySelector('.chk');if(c&&FX.motion)c.classList.add('pop');}}
   var bx=$('#boss');
@@ -464,25 +514,6 @@ function rowBtn(k,on,title,desc,xpText,opts){
     '<span class="chk" aria-hidden="true">&#10003;</span>'+
     '<span class="rt"><b>'+title+(opts.min?'<span class="tag min">Minimum day</span>':'')+(opts.boss?'<span class="tag boss">Boss</span>':'')+'</b><span>'+desc+'</span></span>'+
     '<span class="xp">'+xpText+'</span></button>';
-}
-function hud(){
-  var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
-  var pct=nx?(T.total-L.xp)/(nx.xp-L.xp):1,on=Math.floor(pct*20);
-  var cells='';for(var i=0;i<20;i++)cells+='<i'+(i<on?' class="on"':'')+'></i>';
-  $('#hud').innerHTML='<div class="hud-row"><div class="badge" aria-label="Level '+L.n+'"><b>'+L.n+'</b></div>'+
-   '<div class="hud-t"><div class="rank">'+L.t+'</div><div class="sub">'+T.total.toLocaleString()+' XP'+(nx?' &middot; '+(nx.xp-T.total).toLocaleString()+' to '+nx.t:' &middot; max level')+'</div></div></div>'+
-   '<div class="seg" role="img" aria-label="Progress to next level">'+cells+'</div>';
-}
-function bossCard(){
-  var r=bossRound(),hp=bossHP(),pct=Math.round(hp/BOSS_HP*100),won=has('node:c8');
-  var name=BOSS_NAMES[r]||('Boss round '+(r+1));
-  var st=won?'Offer secured':pct>75?'Fresh':pct>50?'Wounded':pct>25?'Reeling':'Nearly down';
-  var blurb=won?'You did it. The fight is over.':'Round '+(r+1)+'. Every step of your goal block hurts it. Clear a round for +'+ROUND_BONUS+' XP. Only an offer ends the fight.';
-  return '<section class="boss" id="boss"><div class="boss-h"><span class="boss-n">'+name+'</span><span class="boss-s">'+st+'</span></div>'+
-   '<div class="sub">'+blurb+'</div>'+
-   '<div class="hp" role="img" aria-label="Boss health '+pct+' percent"><i style="width:'+pct+'%"></i></div>'+
-   '<div class="sub">'+hp.toLocaleString()+' / '+BOSS_HP.toLocaleString()+' HP &middot; '+bossHits()+' hits &middot; '+r+' round'+(r===1?'':'s')+' cleared</div>'+
-   '<div class="btns"><button class="btn" type="button" data-act="reply">Got a reply (-100)</button><button class="btn" type="button" data-act="interview">Interview booked (-250)</button><button class="btn alt" type="button" data-act="undohit">Undo last reply or interview</button></div></section>';
 }
 /* ---------- Next Move Loop ---------- */
 var EKEY='femi-quest-log-energy',energy='normal',showAll=false,QS=null,pendingReveal=null;
@@ -557,17 +588,6 @@ function chipsFor(m){
   if(at)h+='<span class="chip t">'+at.n+' +'+m.xp+'</span>';
   return h;
 }
-function nextMoveCard(){
-  var m=nextMove(),lv=lvlLine(m&&m.xp),h;
-  var en='<div class="en"><span>Energy today</span>'+['low','normal','high'].map(function(v){return '<button class="enb" type="button" data-act="en" data-v="'+v+'" aria-pressed="'+(energy===v?'true':'false')+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>';}).join('')+'</div>';
-  var bar='<div class="nm-lv">'+lv.txt+(lv.nx&&lv.nx.r?' &middot; '+lv.nx.r.replace('Reward: ','Prize: '):'')+'<div class="nm-bar"><i style="width:'+lv.pct+'%"></i></div></div>';
-  if(!m){
-    h='<section class="nm"><div class="nm-k">NEXT MOVE</div><div class="nm-t">All clear for now</div><p class="nm-w">'+(energy==='low'?'That is a real win on a low-energy day. Rest is allowed.':'You have cleared everything on the list. Rest, or pick something from All quests.')+'</p>'+bar+en+'</section>';
-    return h;
-  }
-  var g=GUIDE[m.id]||{why:'A milestone on your skill tree.'};
-  return '<section class="nm" id="nm"><div class="nm-k">NEXT MOVE</div><div class="nm-t">'+m.t+'</div><p class="nm-w">'+g.why+'</p><div class="chips">'+chipsFor(m)+'</div><button class="btn big" type="button" data-act="begin">Begin quest</button>'+bar+en+'</section>';
-}
 function closeQS(){var o=$('#qs');if(o)o.remove();QS=null;}
 function drawQS(){
   var o=$('#qs');if(!o){o=document.createElement('div');o.id='qs';o.className='qs-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Quest steps');document.body.appendChild(o);}
@@ -614,23 +634,6 @@ function sfx(n){
   else if(n==='win'||n==='lvl'){[523,659,784,1047].forEach(function(f,i){tone(f,i*0.1,0.22,'triangle',0.09);});}
 }
 
-function vToday(){
-  var h=nextMoveCard()+bossCard();
-  h+='<button class="btn alt wide" type="button" data-act="all">'+(showAll?'Hide full list':'See all quests today')+'</button>';
-  if(showAll){h+='<h2>Goal block</h2><p class="lede">Four hits on the boss. Submit and message are the minimum.</p><div class="list">';
-  DAILY.forEach(function(q){if(!q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d+' &middot; -'+q.dmg+' HP','+'+q.xp+' XP',{min:q.min});});
-  h+='</div><h2>Rest of today</h2><div class="list">';
-  DAILY.forEach(function(q){if(q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d,'+'+q.xp+' XP',{min:q.min});});
-  h+='</div>';}
-  var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
-  var weekRest=weekDates().some(function(d){return S.rest.indexOf(ymd(d))>=0;});
-  h+='<div class="card" style="margin-top:14px"><b>'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet.')+'</b>'+
-     '<p class="note">Current run: '+run()+' day'+(run()===1?'':'s')+'. Missing days never removes XP.</p>'+
-     '<div class="btns"><button class="btn alt" type="button" data-act="rest"'+((!rested&&weekRest)?' disabled':'')+'>'+(rested?'Undo rest token':'Use this week\u2019s rest token')+'</button></div>'+
-     '<p class="note">One rest token a week turns a day off into a protected day. Coming back after two empty days earns a +25 XP comeback bonus.</p></div>';
-  if(!storeOK)h+='<div class="warn">Progress cannot be saved in this view. Use the Data tab to copy a backup code.</div>';
-  return h;
-}
 function vWeek(){
   var h='<h2>This week</h2><div class="week">';
   var names=['M','T','W','T','F','S','S'];
@@ -670,6 +673,67 @@ function vQuests(){
   });
   return h;
 }
+var TIMES={g1:5,g2:15,g3:25,g4:10,learn:45,move:20,sleep:5,follow:15,gym:60,ride:90,social:10,review:10};
+function emblem(){return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C685"/><stop offset="1" stop-color="#B98A3F"/></linearGradient></defs><polygon points="0,-92 79.7,-46 79.7,46 0,92 -79.7,46 -79.7,-46" fill="#17181c" stroke="url(#eg)" stroke-width="6"/><circle r="42" fill="none" stroke="#F1EFE9" stroke-width="13"/><line x1="22" y1="22" x2="52" y2="52" stroke="#FFB547" stroke-width="13"/><polygon points="80,80 64,40 40,64" fill="#FFB547"/></svg>';}
+function hud(){
+  var T=totals(),L=levelOf(T.total),dn=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][NOW.getDay()];
+  $('#hud').innerHTML='<div class="top">'+emblem()+'<div class="top-m"><div class="top-t">QUEST LOG</div><div class="top-s">'+dn+' &middot; YOUR CAMPAIGN</div></div><div class="badge sm" aria-label="Level '+L.n+'"><b>'+L.n+'</b></div></div>';
+}
+function bossCard(){
+  var r=bossRound(),hp=bossHP(),pct=Math.round(hp/BOSS_HP*100),won=has('node:c8'),dpct=won?100:100-pct;
+  var name=BOSS_NAMES[r]||('Boss round '+(r+1));
+  var st=won?'Offer secured':'Active';
+  return '<section class="boss" id="boss"><div class="boss-h"><span class="boss-n">'+name+'</span><span class="boss-s">'+st+'</span></div>'+
+   '<div class="hp" role="img" aria-label="Boss '+dpct+' percent defeated"><i style="width:'+dpct+'%"></i></div>'+
+   '<div class="pct"><b>'+dpct+'% defeated</b><span>'+(won?'Fight over':pct+'% remaining')+'</span></div>'+
+   '<p class="note">Round '+(r+1)+'. '+r+' cleared. Clear a round for +'+ROUND_BONUS+' XP. Only an offer ends the fight.</p>'+
+   '<div class="btns sm"><button class="btn" type="button" data-act="reply">Got a reply</button><button class="btn" type="button" data-act="interview">Interview booked</button><button class="btn alt" type="button" data-act="undohit">Undo</button></div></section>';
+}
+function nextMoveCard(){
+  var m=nextMove();
+  var en='<div class="en"><span>Energy today</span>'+['low','normal','high'].map(function(v){return '<button class="enb" type="button" data-act="en" data-v="'+v+'" aria-pressed="'+(energy===v?'true':'false')+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>';}).join('')+'</div>';
+  if(!m)return '<section class="nm"><div class="nm-h"><span class="nm-k">YOUR NEXT MOVE</span></div><div class="nm-t">All clear for now</div><p class="nm-w">'+(energy==='low'?'That is a real win on a low-energy day. Rest is allowed.':'Everything on your list is done. Rest well.')+'</p>'+en+'</section>';
+  var g=GUIDE[m.id]||{why:'A milestone on your skill tree.'},at=sumAtt(m.a),tm=TIMES[m.id];
+  return '<section class="nm" id="nm"><div class="nm-h"><span class="nm-k">YOUR NEXT MOVE</span>'+(tm?'<span class="nm-time">'+tm+' MIN</span>':'')+'</div><div class="nm-t">'+m.t+'</div><p class="nm-w">'+g.why+'</p><div class="nm-row"><span>'+(m.dmg?'+'+m.dmg+' damage':(at?at.n+' +'+m.xp:'Progress'))+'</span><span>+'+m.xp+' XP</span></div><button class="btn big" type="button" data-act="begin">Begin quest &rarr;</button>'+en+'</section>';
+}
+function vToday(){
+  var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
+  var h='<div class="camp"><div class="camp-k"><span>Main campaign</span><span>Level '+L.n+' &middot; '+L.t+'</span></div><h1>Summer 2027</h1><p>Secure a cybersecurity internship</p></div>';
+  h+=bossCard()+nextMoveCard();
+  h+='<div class="tiles"><div class="tile"><small>Current XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Next level</small><b>'+(nx?(nx.xp-T.total).toLocaleString()+' XP':'Max')+'</b></div></div>';
+  var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
+  h+='<p class="status">'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet today.')+' &middot; Run: '+run()+' day'+(run()===1?'':'s')+'</p>';
+  if(!storeOK)h+='<div class="warn">Progress cannot be saved in this view. Use the Character tab to copy a backup code.</div>';
+  return h;
+}
+function vDaily(){
+  var h='<h2>Daily missions</h2><p class="lede">Four hits on the boss. Submit and message are the minimum.</p><div class="list">';
+  DAILY.forEach(function(q){if(!q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d+' &middot; -'+q.dmg+' HP','+'+q.xp+' XP',{min:q.min});});
+  h+='</div><h3 style="margin-top:16px">Rest of today</h3><div class="list" style="margin-top:8px">';
+  DAILY.forEach(function(q){if(q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d,'+'+q.xp+' XP',{min:q.min});});
+  h+='</div>';
+  var rested=S.rest.indexOf(TODAY)>=0,weekRest=weekDates().some(function(d){return S.rest.indexOf(ymd(d))>=0;});
+  h+='<div class="card" style="margin-top:14px"><b>'+(rested?'Rest day. Your run is safe.':'Need a day off?')+'</b><div class="btns"><button class="btn alt" type="button" data-act="rest"'+((!rested&&weekRest)?' disabled':'')+'>'+(rested?'Undo rest token':'Use this week’s rest token')+'</button></div><p class="note">One rest token a week turns a day off into a protected day. Coming back after two empty days earns a +25 XP comeback bonus. Missing days never removes XP.</p></div>';
+  return h;
+}
+function vQuestsTab(){return vDaily()+vWeek()+vQuests();}
+function vProgress(){
+  var T=totals(),h='',days=[],mx=50,i;
+  for(i=6;i>=0;i--){var dt=addDays(NOW,-i),d=ymd(dt),x=0;S.ev.forEach(function(e){if(e.d===d)x+=e.xp;});mx=Math.max(mx,x);days.push({x:x,l:['S','M','T','W','T','F','S'][dt.getDay()]});}
+  var cnt=function(p){return S.ev.filter(function(e){return e.k.indexOf(p)===0;}).length;};
+  var ds={};S.ev.forEach(function(e){ds[e.d]=1;});var wins=Object.keys(ds).filter(isWin).length;
+  h+='<h2>XP this week</h2><div class="card"><div class="hist">'+days.map(function(d){return '<div><i style="height:'+Math.round(d.x/mx*100)+'%"></i>'+d.l+'</div>';}).join('')+'</div><p class="note">Last 7 days. Taller bars mean more XP.</p></div>';
+  h+='<div class="tiles"><div class="tile"><small>Total XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Win days</small><b>'+wins+'</b></div><div class="tile n"><small>Applications</small><b>'+cnt('daily:g3:')+'</b></div><div class="tile n"><small>Replies / interviews</small><b>'+cnt('boss:reply')+' / '+cnt('boss:interview')+'</b></div></div>';
+  h+='<h2>Achievements</h2><div class="card">';
+  var any=false;TREES.forEach(function(t){t.nodes.forEach(function(n){if(has('node:'+n.id)){any=true;h+='<p class="note" style="margin:6px 0"><b style="color:var(--gold)">&#10003;</b> '+n.t+'</p>';}});});
+  if(!any)h+='<p class="note" style="margin:0">No milestones yet. Your first one is closer than it looks.</p>';
+  return h+'</div>'+vLevels();
+}
+function vChar(){
+  var T=totals(),L=levelOf(T.total);
+  return '<div class="char"><div class="badge"><b>'+L.n+'</b></div><h1>'+L.t+'</h1><p>'+L.d+'</p></div>'+vStats()+vData();
+}
+
 function vStats(){
   var T=totals(),h='<h2>Attributes</h2><p class="lede">Starting levels are my estimates. They rise as you earn XP in each area.</p>';
   ATTRS.forEach(function(a){
@@ -678,8 +742,10 @@ function vStats(){
     h+='<div class="card attr"><div class="attr-h"><h3>'+a.n+'</h3><span>'+lvl+' / 10</span></div><div class="pips">'+pips+'</div>'+
       '<p class="note" style="margin:0">'+a.what+'</p><p class="note">Grows with: '+a.how+'<br>Measure it: '+a.meas+'</p></div>';
   });
-  var L=levelOf(T.total);
-  h+='<h2>Levels</h2><div class="card">';
+  return h;
+}
+function vLevels(){
+  var T=totals(),L=levelOf(T.total),h='<h2>Levels</h2><div class="card">';
   LEVELS.forEach(function(l){
     var cls='lv'+(l.n===L.n?' cur':(l.n<L.n?' done':''));
     h+='<div class="'+cls+'"><div class="n">'+l.n+'</div><div><b>'+l.t+'</b> <span class="sub">'+l.xp.toLocaleString()+' XP</span><p>'+l.d+'</p>'+(l.r?'<p><b>'+l.r+'</b></p>':'')+'</div></div>';
@@ -694,7 +760,7 @@ function vData(){
   h+='<h2>Reset</h2><div class="btns"><button class="btn alt" type="button" data-act="reset">Reset all progress</button></div>';
   return h;
 }
-var VIEWS={today:vToday,week:vWeek,quests:vQuests,stats:vStats,data:vData};
+var VIEWS={today:vToday,quests:vQuestsTab,stats:vProgress,data:vChar};
 function $(s){return document.querySelector(s);}
 function render(){
   hud();
