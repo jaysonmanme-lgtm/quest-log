@@ -244,19 +244,22 @@ function scored(){
 function totals(){
   var t=0,by={};ATTRS.forEach(function(a){by[a.id]=0;});
   scored().forEach(function(e){t+=e.xp;by[e.a]=(by[e.a]||0)+e.xp;});
+  var rb=ROUND_BONUS*bossRound();t+=rb;by.career=(by.career||0)+rb;
   return {total:t,by:by};
 }
 function levelOf(t){var L=LEVELS[0];LEVELS.forEach(function(l){if(t>=l.xp)L=l;});return L;}
 function toggle(k,xp,a,extra){
+  var rbefore=bossRound();
   var i=-1;S.ev.forEach(function(e,n){if(e.k===k)i=n;});
   if(i>=0){S.ev.splice(i,1);}
   else{
     var ev={k:k,xp:xp,a:a,d:TODAY};if(extra)for(var p in extra)ev[p]=extra[p];
     S.ev.push(ev);
-    if(ev.dmg)lastHit=ev.dmg;
+    if(ev.dmg){lastHit=ev.dmg;}
     if(k.indexOf('daily:')===0)maybeComeback();
   }
   if(k.indexOf('daily:')===0)cleanComeback();
+  if(bossRound()>rbefore)roundUp=true;
   save();render();
 }
 function dayHas(d){return S.ev.some(function(e){return e.d===d&&e.k.indexOf('comeback:')!==0;})||S.rest.indexOf(d)>=0;}
@@ -277,15 +280,20 @@ function isWin(d){
   return goalDone(d)&&has('daily:move:'+d);
 }
 var lastHit=0;
+var BOSS_NAMES=['The Gatekeeper','The Screener','The Interviewer','The Panel','The Decider'];
+var ROUND_BONUS=200;
+var roundUp=false;
+function bossDmg(){var d=0;S.ev.forEach(function(e){d+=e.dmg||0;});return d;}
+function bossRound(){return Math.floor(bossDmg()/BOSS_HP);}
 function bossHP(){
   if(has('node:c8'))return 0;
-  var dmg=0;S.ev.forEach(function(e){dmg+=e.dmg||0;});
-  return Math.max(25,BOSS_HP-dmg);
+  return BOSS_HP-(bossDmg()%BOSS_HP);
 }
 function bossHits(){return S.ev.filter(function(e){return e.dmg;}).length;}
 function addBoss(kind,xp,dmg){
+  var rbefore=bossRound();
   S.ev.push({k:'boss:'+kind+':'+Date.now(),xp:xp,a:'career',d:TODAY,dmg:dmg});
-  lastHit=dmg;save();render();
+  lastHit=dmg;if(bossRound()>rbefore)roundUp=true;save();render();
 }
 function undoBoss(){
   for(var i=S.ev.length-1;i>=0;i--){if(S.ev[i].k.indexOf('boss:')===0){S.ev.splice(i,1);break;}}
@@ -322,12 +330,14 @@ function hud(){
    '<div class="seg" role="img" aria-label="Progress to next level">'+cells+'</div>';
 }
 function bossCard(){
-  var hp=bossHP(),pct=Math.round(hp/BOSS_HP*100),dead=hp===0;
-  var st=dead?'Defeated':hp<=25?'One push away':pct>75?'Untouched':pct>50?'Wounded':pct>25?'Reeling':'Nearly down';
-  return '<section class="boss" id="boss"><div class="boss-h"><span class="boss-n">The Gatekeeper</span><span class="boss-s">'+st+'</span></div>'+
-   '<div class="sub">Guards the internship. Every step of your goal block hurts it, and only an offer finishes it.</div>'+
+  var r=bossRound(),hp=bossHP(),pct=Math.round(hp/BOSS_HP*100),won=has('node:c8');
+  var name=BOSS_NAMES[r]||('Boss round '+(r+1));
+  var st=won?'Offer secured':pct>75?'Fresh':pct>50?'Wounded':pct>25?'Reeling':'Nearly down';
+  var blurb=won?'You did it. The fight is over.':'Round '+(r+1)+'. Every step of your goal block hurts it. Clear a round for +'+ROUND_BONUS+' XP. Only an offer ends the fight.';
+  return '<section class="boss" id="boss"><div class="boss-h"><span class="boss-n">'+name+'</span><span class="boss-s">'+st+'</span></div>'+
+   '<div class="sub">'+blurb+'</div>'+
    '<div class="hp" role="img" aria-label="Boss health '+pct+' percent"><i style="width:'+pct+'%"></i></div>'+
-   '<div class="sub">'+hp.toLocaleString()+' / '+BOSS_HP.toLocaleString()+' HP &middot; '+bossHits()+' hits landed</div>'+
+   '<div class="sub">'+hp.toLocaleString()+' / '+BOSS_HP.toLocaleString()+' HP &middot; '+bossHits()+' hits &middot; '+r+' round'+(r===1?'':'s')+' cleared</div>'+
    '<div class="btns"><button class="btn" type="button" data-act="reply">Got a reply (-100)</button><button class="btn" type="button" data-act="interview">Interview booked (-250)</button><button class="btn alt" type="button" data-act="undohit">Undo last reply or interview</button></div></section>';
 }
 function nextUp(){
@@ -409,7 +419,7 @@ function vStats(){
   return h+'</div>';
 }
 function vData(){
-  var h='<h2>Rules</h2><div class="card"><p class="note" style="margin-top:0">Each action earns XP in one attribute only, so nothing counts twice. Daily quests give at most 85 XP a day. The Gatekeeper boss loses health from each goal-block step, reply and interview, and only an internship offer defeats it. XP is never taken away. Weekly optional quests stop paying after two. Levels get further apart as you go.</p></div>';
+  var h='<h2>Rules</h2><div class="card"><p class="note" style="margin-top:0">Each action earns XP in one attribute only, so nothing counts twice. Daily quests give at most 85 XP a day. The Gatekeeper boss loses health from each goal-block step, reply and interview, Clear a round for a +200 XP bonus. Only an internship offer ends the fight. XP is never taken away. Weekly optional quests stop paying after two. Levels get further apart as you go.</p></div>';
   h+='<h2>Backup</h2><p class="lede">Progress is saved in this browser on this device. Copy the code to keep a spare, or paste one to restore.</p>';
   h+='<textarea id="code" aria-label="Backup code" spellcheck="false"></textarea><div class="btns"><button class="btn" type="button" data-act="copy">Copy backup</button><button class="btn alt" type="button" data-act="restore">Restore from code</button></div><p class="note" id="msg" role="status"></p>';
   h+='<h2>Reset</h2><div class="btns"><button class="btn alt" type="button" data-act="reset">Reset all progress</button></div>';
@@ -426,11 +436,11 @@ function render(){
     var bx=$('#boss');
     if(bx){
       bx.classList.add('hit-flash');
-      var f=document.createElement('div');f.className='float';f.textContent='-'+lastHit;bx.appendChild(f);
-      setTimeout(function(){f.remove();bx.classList.remove('hit-flash');},900);
+      var f=document.createElement('div');f.className='float';f.textContent=roundUp?'ROUND CLEARED +'+ROUND_BONUS+' XP':'-'+lastHit;bx.appendChild(f);
+      setTimeout(function(){f.remove();bx.classList.remove('hit-flash');},roundUp?1500:900);
     }
   }
-  lastHit=0;
+  lastHit=0;roundUp=false;
 }
 var pendingReset=false;
 document.addEventListener('click',function(ev){
