@@ -206,6 +206,15 @@ body{background:radial-gradient(120% 55% at 50% -8%,rgba(214,172,101,.17),transp
 .char .badge{width:96px;height:96px;margin:0 auto 10px}.char .badge b{font-size:44px}
 .char h1{font-family:var(--display);font-size:30px;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 2px}
 .char p{margin:0;color:var(--mute)}
+.rv{max-height:72vh;overflow:auto}
+.rv .big{font-family:var(--display);font-size:22px;font-weight:700;color:var(--gold);margin:2px 0 8px}
+.mr{margin:9px 0}
+.mr small{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.mr small b{color:var(--ink);font-weight:600}
+.mr .bar{height:8px;border-radius:5px;background:rgba(241,239,233,.1);overflow:hidden;margin-top:5px}
+.mr .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a97d38,var(--gold));border-radius:5px;transition:width .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px rgba(214,172,101,.5)}
+.mr.hitb .bar i{background:linear-gradient(90deg,#c9772f,var(--amber))}
+.rv .why{margin:8px 0 0;font-size:13px;color:var(--mute)}
 .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
 </style>
 
@@ -477,10 +486,10 @@ function levelUp(L){
   lot(lConfetti(),0,0,window.innerWidth,window.innerHeight);
   buzz([40,50,40,50,160]);sfx('lvl');
 }
-function snap(){return {lvl:levelOf(totals().total).n,win:isWin(TODAY),round:bossRound()};}
+function snap(){var T=totals();return {lvl:levelOf(T.total).n,win:isWin(TODAY),round:bossRound(),t:T.total,by:T.by,hp:bossHP()};}
 function mkFx(B,added,k,dmg){
   var L=levelOf(totals().total);
-  return {info:(function(){var r=null;S.ev.forEach(function(e){if(e.k===k)r=e;});return r;})(),k:k,added:added,dmg:dmg||0,round:bossRound()>B.round,lvl:L.n>B.lvl?L:null,win:isWin(TODAY)&&!B.win};
+  return {b:B,info:(function(){var r=null;S.ev.forEach(function(e){if(e.k===k)r=e;});return r;})(),k:k,added:added,dmg:dmg||0,round:bossRound()>B.round,lvl:L.n>B.lvl?L:null,win:isWin(TODAY)&&!B.win};
 }
 function runFx(){
   var q=FXQ;FXQ=null;
@@ -537,7 +546,7 @@ var GUIDE={
   {t:'Write two lines: who you are, the role you applied for, one question.'},
   {t:'Send it.'}]},
  learn:{why:'AWS is your edge and your backup plan.',steps:[
-  {t:'Set a 45 minute timer.'},
+  {t:'Open your AWS course and set a 15 minute timer. Stopping at 15 is fine.'},
   {t:'Study one AWS topic and write notes as you go.'},
   {t:'Close the notes. Write down what you remember.'}]},
  move:{why:'Everything else gets easier after you move.',steps:[
@@ -603,19 +612,37 @@ function drawQS(){
 function beginQuest(m){if(!m)return;closeRV();QS={m:m,i:0};drawQS();buzz(10);sfx('tick');}
 function closeRV(){var r=$('#rv');if(r)r.remove();}
 function comboN(){return S.ev.filter(function(e){return e.d===TODAY&&e.k.indexOf('boss:')!==0&&e.k.indexOf('daily:')===0||e.d===TODAY&&e.k.indexOf('w:')===0;}).length;}
+function lvPct(t){var L=levelOf(t),nx=LEVELS[L.n]||null;return nx?Math.round((t-L.xp)/(nx.xp-L.xp)*100):100;}
+function mrow(label,txt,b,a,cls){return '<div class="mr'+(cls?' '+cls:'')+'"><small><span>'+label+'</span><b>'+txt+'</b></small><div class="bar"><i data-b="'+b+'" data-a="'+a+'"></i></div></div>';}
 function showReveal(q){
   closeRV();
-  var e=q.info||{},at=sumAtt(e.a),nm=nextMove(),lv=lvlLine(0),c=comboN(),h='';
+  var e=q.info||{},B=q.b||null,at=sumAtt(e.a),nm=nextMove(),c=comboN(),h='',T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
   h+='<div class="rv" id="rv" role="status"><b class="h">Quest complete</b>';
-  h+='<p><b>+'+(e.xp||0)+' XP</b>'+(e.dmg?' &middot; '+e.dmg+' damage to the boss':'')+(at?' &middot; '+at.n+' +'+(e.xp||0):'')+'</p>';
+  h+='<div class="big">+'+(e.xp||0)+' XP</div>';
+  if(B){
+    if(e.dmg){
+      var def=Math.round((1-bossHP()/BOSS_HP)*100),bdef=Math.round((1-B.hp/BOSS_HP)*100);
+      h+=mrow('Boss -'+e.dmg+' HP',q.round?'Round cleared':def+'% defeated',bdef,q.round?100:def,'hitb');
+    }
+    var lb=q.lvl?100:lvPct(B.t);
+    h+=mrow('Level '+L.n+' &middot; '+L.t,nx?(nx.xp-T.total).toLocaleString()+' XP to Level '+nx.n:'Max level',lb,lvPct(T.total));
+    if(at){
+      var ax=T.by[e.a]||0,ax0=B.by[e.a]||0,al=at.base+Math.floor(ax/250),al0=at.base+Math.floor(ax0/250);
+      h+=mrow(at.n+' Lv '+al,(ax%250)+' / 250 XP',al>al0?100:Math.round((ax0%250)/2.5),Math.round((ax%250)/2.5));
+    }
+  }
+  var g=GUIDE[(e.k||'').split(':')[1]];
   if(q.round)h+='<p><b>Round cleared. +'+ROUND_BONUS+' XP bonus.</b></p>';
   if(q.win)h+='<p><b>Win day.</b> Today counted.</p>';
   if(c>=3)h+='<p>Combo x'+c+' today.</p>';
-  h+='<p>'+lv.txt+'</p>';
+  h+='<p class="why">This moves you toward: Summer 2027 internship.'+(g&&g.why?' '+g.why:'')+'</p>';
   if(nm){h+='<div class="nx">Your next move: <b>'+nm.t+'</b><div class="chips" style="margin:6px 0">'+chipsFor(nm)+'</div><div class="btns"><button class="btn" type="button" data-act="rvbegin">Begin it</button><button class="btn alt" type="button" data-act="rvclose">Done for now</button></div></div>';}
   else{h+='<div class="nx">Nothing else on your list. Rest well.<div class="btns"><button class="btn alt" type="button" data-act="rvclose">Close</button></div></div>';}
   h+='</div>';
-  var d=document.createElement('div');d.innerHTML=h;document.body.appendChild(d.firstChild);
+  var d=document.createElement('div');d.innerHTML=h;var el=d.firstChild;document.body.appendChild(el);
+  var bars=el.querySelectorAll('.bar i');
+  for(var i=0;i<bars.length;i++){bars[i].style.width=bars[i].dataset.b+'%';}
+  setTimeout(function(){for(var j=0;j<bars.length;j++){bars[j].style.width=bars[j].dataset.a+'%';}},FX.motion?120:0);
 }
 function doKey(k){
   if(k.indexOf('daily:')===0){var id=k.split(':')[1];var q=DAILY.filter(function(x){return x.id===id;})[0];toggle(k,q.xp,q.a,q.dmg?{dmg:q.dmg}:null);}
@@ -673,7 +700,7 @@ function vQuests(){
   });
   return h;
 }
-var TIMES={g1:5,g2:15,g3:25,g4:10,learn:45,move:20,sleep:5,follow:15,gym:60,ride:90,social:10,review:10};
+var TIMES={g1:5,g2:15,g3:25,g4:10,learn:15,move:20,sleep:5,follow:15,gym:60,ride:90,social:10,review:10};
 function emblem(){return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C685"/><stop offset="1" stop-color="#B98A3F"/></linearGradient></defs><polygon points="0,-92 79.7,-46 79.7,46 0,92 -79.7,46 -79.7,-46" fill="#17181c" stroke="url(#eg)" stroke-width="6"/><circle r="42" fill="none" stroke="#F1EFE9" stroke-width="13"/><line x1="22" y1="22" x2="52" y2="52" stroke="#FFB547" stroke-width="13"/><polygon points="80,80 64,40 40,64" fill="#FFB547"/></svg>';}
 function hud(){
   var T=totals(),L=levelOf(T.total),dn=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][NOW.getDay()];
