@@ -28,6 +28,42 @@ button{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-glow"></div><div class="sp-box"><svg class="sp-emb" viewBox="-100 -100 200 200"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C685"/><stop offset="1" stop-color="#B98A3F"/></linearGradient></defs><polygon class="sp-hex" pathLength="1" points="0,-92 79.7,-46 79.7,46 0,92 -79.7,46 -79.7,-46" fill="#17181c" stroke="url(#sg)" stroke-width="6" stroke-linejoin="round"/><circle class="sp-ring" r="42" fill="none" stroke="#F1EFE9" stroke-width="13"/><g class="sp-tail"><line x1="22" y1="22" x2="52" y2="52" stroke="#FFB547" stroke-width="13"/><polygon points="80,80 64,40 40,64" fill="#FFB547"/></g></svg><div class="sp-word">QUEST LOG</div></div></div>
+<style>
+#splash{position:fixed;inset:0;z-index:200;background:#121316;display:grid;place-items:center;transition:opacity .32s ease}
+#splash.out{opacity:0;pointer-events:none}
+.sp-glow{position:absolute;inset:0;background:radial-gradient(60% 38% at 50% 46%,rgba(214,172,101,.24),transparent 72%);opacity:0;animation:spglow 1.1s .1s ease-out forwards}
+.sp-box{position:relative;text-align:center}
+.sp-emb{width:132px;height:132px;opacity:0;transform:scale(.9);animation:spemb .7s .08s cubic-bezier(.2,.8,.2,1) forwards;filter:drop-shadow(0 0 18px rgba(214,172,101,.4))}
+.sp-hex{stroke-dasharray:1;stroke-dashoffset:1;animation:spdraw .75s .08s ease-out forwards}
+.sp-ring{opacity:0;animation:spin .4s .4s ease-out forwards}
+.sp-tail{opacity:0;animation:spin .35s .62s ease-out forwards}
+.sp-word{font-family:'Chakra Petch','Arial Narrow',system-ui,sans-serif;font-weight:700;letter-spacing:.32em;text-indent:.32em;font-size:22px;color:#F1EFE9;margin-top:18px;opacity:0;transform:translateY(6px);animation:spword .45s .6s ease-out forwards}
+@keyframes spglow{from{opacity:0}to{opacity:1}}
+@keyframes spemb{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes spdraw{to{stroke-dashoffset:0}}
+@keyframes spin{from{opacity:0}to{opacity:1}}
+@keyframes spword{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+</style>
+<script>
+(function(){
+  var s=document.getElementById('splash');if(!s)return;
+  var skip=false;
+  try{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)skip=true;}catch(e){}
+  try{if(sessionStorage.getItem('ql-splash')==='1')skip=true;}catch(e){}
+  try{var f=JSON.parse(localStorage.getItem('femi-quest-log-fx')||'null');if(f&&f.motion===false)skip=true;}catch(e){}
+  if(skip){s.remove();return;}
+  var t0=Date.now(),done=false;
+  function fin(){if(done)return;done=true;s.classList.add('out');try{sessionStorage.setItem('ql-splash','1');}catch(e){}setTimeout(function(){if(s.parentNode)s.remove();},420);}
+  window.splashReady=function(){
+    var go=function(){setTimeout(fin,Math.max(0,1250-(Date.now()-t0)));};
+    var fr=(document.fonts&&document.fonts.ready)?document.fonts.ready:null;
+    if(fr){var once=false,d=function(){if(!once){once=true;go();}};fr.then(d,d);setTimeout(d,500);}else go();
+  };
+  setTimeout(fin,2400);
+})();
+</script>
 <style>
 .app{max-width:560px;margin:0 auto;padding:0 16px calc(88px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
 .hud{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
@@ -912,7 +948,7 @@ document.addEventListener('click',function(ev){
     else{S={ev:[],rest:[]};pendingReset=false;save();render();}
   }
 });
-function start(d){if(d&&d.tab&&VIEWS[d.tab])tab=d.tab;load();render();}
+function start(d){if(d&&d.tab&&VIEWS[d.tab])tab=d.tab;load();render();try{if(window.splashReady)window.splashReady();}catch(e){}}
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return {tab:tab};});}catch(e){}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start);}
 else{start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});}
