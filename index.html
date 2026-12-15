@@ -215,6 +215,19 @@ body{background:radial-gradient(120% 55% at 50% -8%,rgba(214,172,101,.17),transp
 .mr .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a97d38,var(--gold));border-radius:5px;transition:width .8s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px rgba(214,172,101,.5)}
 .mr.hitb .bar i{background:linear-gradient(90deg,#c9772f,var(--amber))}
 .rv .why{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.op{font-family:var(--display);font-size:12px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin-top:12px}
+.nm-t{margin-top:4px}
+.nm-w b{color:var(--ink);font-weight:600}
+.up{margin-top:12px;padding:14px;border-radius:12px;border:1px solid rgba(241,239,233,.08);background:linear-gradient(180deg,#25272e,#1d1f25)}
+.up h3{font-family:var(--display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.enc{margin-top:12px;border:1px solid rgba(214,172,101,.35);border-radius:12px;padding:14px;background:linear-gradient(180deg,#2a2820,#1d1f25)}
+.enc-k{font-family:var(--display);font-size:12px;letter-spacing:.16em;color:var(--gold);font-weight:700}
+.enc-t{font-family:var(--display);font-size:22px;font-weight:700;text-transform:uppercase;margin:4px 0}
+.enc p{margin:0 0 6px;color:var(--mute)}
+.wb{background:linear-gradient(90deg,rgba(214,172,101,.16),rgba(255,181,71,.08));border:1px solid rgba(214,172,101,.35);border-radius:12px;padding:14px;margin-top:14px}
+.wb b{font-family:var(--display);font-size:18px;color:var(--gold)}
+.wb p{margin:4px 0 0}
+.tt{font-size:13px;color:var(--gold);margin:6px 0 0}
 .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
 </style>
 
@@ -352,7 +365,7 @@ function scored(){
 function totals(){
   var t=0,by={};ATTRS.forEach(function(a){by[a.id]=0;});
   scored().forEach(function(e){t+=e.xp;by[e.a]=(by[e.a]||0)+e.xp;});
-  var rb=ROUND_BONUS*bossRound();t+=rb;by.career=(by.career||0)+rb;
+  var rb=ROUND_BONUS*bossRound()+WALL_BONUS*wallClears();t+=rb;by.career=(by.career||0)+rb;
   return {total:t,by:by};
 }
 function levelOf(t){var L=LEVELS[0];LEVELS.forEach(function(l){if(t>=l.xp)L=l;});return L;}
@@ -486,10 +499,10 @@ function levelUp(L){
   lot(lConfetti(),0,0,window.innerWidth,window.innerHeight);
   buzz([40,50,40,50,160]);sfx('lvl');
 }
-function snap(){var T=totals();return {lvl:levelOf(T.total).n,win:isWin(TODAY),round:bossRound(),t:T.total,by:T.by,hp:bossHP()};}
+function snap(){var T=totals();return {lvl:levelOf(T.total).n,win:isWin(TODAY),round:bossRound(),t:T.total,by:T.by,hp:bossHP(),apps:appCount(),wall:wallClears()};}
 function mkFx(B,added,k,dmg){
   var L=levelOf(totals().total);
-  return {b:B,info:(function(){var r=null;S.ev.forEach(function(e){if(e.k===k)r=e;});return r;})(),k:k,added:added,dmg:dmg||0,round:bossRound()>B.round,lvl:L.n>B.lvl?L:null,win:isWin(TODAY)&&!B.win};
+  return {b:B,info:(function(){var r=null;S.ev.forEach(function(e){if(e.k===k)r=e;});return r;})(),k:k,added:added,dmg:dmg||0,round:bossRound()>B.round,wall:wallClears()>B.wall,lvl:L.n>B.lvl?L:null,win:isWin(TODAY)&&!B.win};
 }
 function runFx(){
   var q=FXQ;FXQ=null;
@@ -509,6 +522,7 @@ function runFx(){
     var v=document.createElement('div');v.className='vig';document.body.appendChild(v);setTimeout(function(){v.remove();},500);
   }
   if(q.round){lot(lConfetti(),0,0,window.innerWidth,window.innerHeight);buzz([40,50,40,50,120]);sfx('win');if(isB)toast('Round cleared +'+ROUND_BONUS+' XP');}
+  if(q.wall&&!q.round){lot(lConfetti(),0,0,window.innerWidth,window.innerHeight);buzz([40,50,40,50,120]);sfx('win');}
   if(q.win&&!q.round){if(isB)toast('Win day. Nicely done.');buzz([20,40,20]);sfx('win');}
   var sg=document.querySelector('.seg');if(sg&&FX.motion){sg.classList.add('pulse');setTimeout(function(){sg.classList.remove('pulse');},800);}
   if(q.lvl){var L=q.lvl;if(!isB)pendingReveal=q;setTimeout(function(){levelUp(L);},q.round?1100:350);}
@@ -523,6 +537,55 @@ function rowBtn(k,on,title,desc,xpText,opts){
     '<span class="chk" aria-hidden="true">&#10003;</span>'+
     '<span class="rt"><b>'+title+(opts.min?'<span class="tag min">Minimum day</span>':'')+(opts.boss?'<span class="tag boss">Boss</span>':'')+'</b><span>'+desc+'</span></span>'+
     '<span class="xp">'+xpText+'</span></button>';
+}
+
+/* ---------- Encounters, titles, comeback ---------- */
+var APPS_PER=5,WALL_BONUS=150;
+var WALL_NAMES=['The Application Wall','The Second Wall','The Third Wall','The Fourth Wall','The Fifth Wall'];
+function appCount(){return S.ev.filter(function(e){return e.k.indexOf('daily:g3:')===0||e.k.indexOf('app:')===0;}).length;}
+function wallClears(){return Math.floor(appCount()/APPS_PER);}
+function wallName(n){return WALL_NAMES[n]||('Wall '+(n+1));}
+var TITLES={
+ career:[['Recruit',0],['Analyst',4],['Specialist',7],['Operator',10]],
+ cloud:[['Novice',0],['Practitioner',4],['Architect',7],['Cloud Master',10]],
+ body:[['Beginner',0],['Athlete',4],['Competitor',7],['Machine',10]],
+ wealth:[['Beginner',0],['Builder',4],['Investor',7],['Capitalist',10]],
+ social:[['Newcomer',0],['Communicator',4],['Closer',7],['Rainmaker',10]],
+ mind:[['Steady',0],['Resilient',4],['Unshakable',7],['Iron',10]]
+};
+var OPS={g1:'Target Lock',g2:'Sharpen',g3:'Launch',g4:'First Contact',learn:'Cloud Foundation',move:'Iron Body',sleep:'Recharge',follow:'Follow Through',gym:'Forge',ride:'Long Road',social:'Allies',review:'Debrief',node:'Milestone'};
+function attrLvl(a,by){return Math.min(10,a.base+Math.floor(((by&&by[a.id])||0)/250));}
+function titleFor(a,lvl){var t=TITLES[a.id]||[['',0]],r=t[0][0];t.forEach(function(x){if(lvl>=x[1])r=x[0];});return r;}
+function nextTitle(a,lvl,x){
+  var t=TITLES[a.id]||[],n=null;t.forEach(function(e){if(!n&&e[1]>lvl)n=e;});
+  if(!n)return null;
+  return {name:n[0],lvl:n[1],rem:(n[1]-a.base)*250-x};
+}
+function isReturning(){
+  var y1=ymd(addDays(NOW,-1)),y2=ymd(addDays(NOW,-2));
+  return S.ev.some(function(e){return e.d<y2&&e.k.indexOf('comeback:')!==0;})&&!dayHas(y1)&&!dayHas(y2)&&!dayHas(TODAY);
+}
+function comingUp(){
+  var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null,h='<section class="up"><h3>Coming up</h3>';
+  if(nx)h+=mrow('Level '+nx.n+': '+nx.t,(nx.xp-T.total).toLocaleString()+' XP to go',lvPct(T.total),lvPct(T.total))+(nx.r?'<div class="tt">'+nx.r.replace('Reward: ','Prize: ')+'</div>':'');
+  var best=null,bt=null;
+  ATTRS.forEach(function(a){
+    var x=T.by[a.id]||0,lvl=attrLvl(a,T.by);
+    if(lvl<10){var rem=250-(x%250);if(!best||rem<best.rem)best={a:a,rem:rem,lvl:lvl,x:x};}
+    var n=nextTitle(a,lvl,x);if(n&&(!bt||n.rem<bt.rem))bt={a:a,n:n};
+  });
+  if(best)h+=mrow(best.a.n+' Lv '+(best.lvl+1),best.rem+' XP to go',Math.round((best.x%250)/2.5),Math.round((best.x%250)/2.5));
+  if(bt)h+='<div class="mr"><small><span>Next title: '+bt.n.name+'</span><b>'+bt.a.n+' Lv '+bt.n.lvl+' &middot; '+Math.max(0,bt.n.rem)+' XP</b></small></div>';
+  var ms=null;TREES.forEach(function(t){t.nodes.forEach(function(n){if(ms)return;var s=nodeState(n,t);if(!s.done&&!s.locked&&n.id!=='c8')ms=n;});});
+  if(ms)h+='<div class="mr"><small><span>Next milestone</span><b>'+ms.t+' &middot; +'+ms.xp+' XP</b></small></div>';
+  return h+'</section>';
+}
+function wallCard(){
+  var n=appCount(),w=Math.floor(n/APPS_PER),p=n%APPS_PER;
+  return '<section class="enc" id="wall"><div class="enc-k">BOSS ENCOUNTER</div><div class="enc-t">'+wallName(w)+'</div><p>Submit five tailored internship applications.</p>'+
+   '<div class="mr"><small><span>Progress</span><b>'+p+' / '+APPS_PER+' applications</b></small><div class="bar"><i style="width:'+(p*20)+'%"></i></div></div>'+
+   '<p class="note" style="margin:6px 0 0">Defeat rewards: +'+WALL_BONUS+' XP, Career progress and a new wall to break. '+w+' defeated so far.</p>'+
+   '<div class="btns sm"><button class="btn" type="button" data-act="app">Log another application</button><button class="btn alt" type="button" data-act="undoapp">Undo</button></div></section>';
 }
 /* ---------- Next Move Loop ---------- */
 var EKEY='femi-quest-log-energy',energy='normal',showAll=false,QS=null,pendingReveal=null;
@@ -631,6 +694,11 @@ function showReveal(q){
       h+=mrow(at.n+' Lv '+al,(ax%250)+' / 250 XP',al>al0?100:Math.round((ax0%250)/2.5),Math.round((ax%250)/2.5));
     }
   }
+  if(B&&((e.k||'').indexOf('daily:g3:')===0||(e.k||'').indexOf('app:')===0)){
+    var pa=appCount()%APPS_PER;
+    h+=mrow('The wall: '+wallName(wallClears()-(q.wall?1:0)),q.wall?'Defeated':pa+' / '+APPS_PER+' applications',q.wall?(APPS_PER-1)*20:(B.apps%APPS_PER)*20,q.wall?100:pa*20);
+  }
+  if(q.wall)h+='<p><b>Boss encounter defeated: '+wallName(wallClears()-1)+'. +'+WALL_BONUS+' XP bonus.</b></p>';
   var g=GUIDE[(e.k||'').split(':')[1]];
   if(q.round)h+='<p><b>Round cleared. +'+ROUND_BONUS+' XP bonus.</b></p>';
   if(q.win)h+='<p><b>Win day.</b> Today counted.</p>';
@@ -721,12 +789,13 @@ function nextMoveCard(){
   var en='<div class="en"><span>Energy today</span>'+['low','normal','high'].map(function(v){return '<button class="enb" type="button" data-act="en" data-v="'+v+'" aria-pressed="'+(energy===v?'true':'false')+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>';}).join('')+'</div>';
   if(!m)return '<section class="nm"><div class="nm-h"><span class="nm-k">YOUR NEXT MOVE</span></div><div class="nm-t">All clear for now</div><p class="nm-w">'+(energy==='low'?'That is a real win on a low-energy day. Rest is allowed.':'Everything on your list is done. Rest well.')+'</p>'+en+'</section>';
   var g=GUIDE[m.id]||{why:'A milestone on your skill tree.'},at=sumAtt(m.a),tm=TIMES[m.id];
-  return '<section class="nm" id="nm"><div class="nm-h"><span class="nm-k">YOUR NEXT MOVE</span>'+(tm?'<span class="nm-time">'+tm+' MIN</span>':'')+'</div><div class="nm-t">'+m.t+'</div><p class="nm-w">'+g.why+'</p><div class="nm-row"><span>'+(m.dmg?'+'+m.dmg+' damage':(at?at.n+' +'+m.xp:'Progress'))+'</span><span>+'+m.xp+' XP</span></div><button class="btn big" type="button" data-act="begin">Begin quest &rarr;</button>'+en+'</section>';
+  return '<section class="nm" id="nm"><div class="nm-h"><span class="nm-k">YOUR NEXT MOVE</span>'+(tm?'<span class="nm-time">'+tm+' MIN</span>':'')+'</div>'+(OPS[m.id]?'<div class="op">'+(m.id==='node'?'MILESTONE':'OPERATION: '+OPS[m.id].toUpperCase())+'</div>':'')+'<div class="nm-t">'+m.t+'</div><p class="nm-w"><b>Purpose:</b> '+g.why+'</p><div class="nm-row"><span>'+(m.dmg?'-'+m.dmg+' boss HP &middot; ':'')+(at?at.n+' +'+m.xp:'Progress')+'</span><span>+'+m.xp+' XP</span></div><button class="btn big" type="button" data-act="begin">Begin quest &rarr;</button>'+en+'</section>';
 }
 function vToday(){
   var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
   var h='<div class="camp"><div class="camp-k"><span>Main campaign</span><span>Level '+L.n+' &middot; '+L.t+'</span></div><h1>Summer 2027</h1><p>Secure a cybersecurity internship</p></div>';
-  h+=bossCard()+nextMoveCard();
+  if(isReturning())h+='<div class="wb"><b>Welcome back, '+L.t+'.</b><p>Your campaign is still active. Your next quest earns a +25 XP comeback bonus. Here is your next opportunity.</p></div>';
+  h+=bossCard()+nextMoveCard()+comingUp()+wallCard();
   h+='<div class="tiles"><div class="tile"><small>Current XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Next level</small><b>'+(nx?(nx.xp-T.total).toLocaleString()+' XP':'Max')+'</b></div></div>';
   var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
   h+='<p class="status">'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet today.')+' &middot; Run: '+run()+' day'+(run()===1?'':'s')+'</p>';
@@ -750,7 +819,7 @@ function vProgress(){
   var cnt=function(p){return S.ev.filter(function(e){return e.k.indexOf(p)===0;}).length;};
   var ds={};S.ev.forEach(function(e){ds[e.d]=1;});var wins=Object.keys(ds).filter(isWin).length;
   h+='<h2>XP this week</h2><div class="card"><div class="hist">'+days.map(function(d){return '<div><i style="height:'+Math.round(d.x/mx*100)+'%"></i>'+d.l+'</div>';}).join('')+'</div><p class="note">Last 7 days. Taller bars mean more XP.</p></div>';
-  h+='<div class="tiles"><div class="tile"><small>Total XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Win days</small><b>'+wins+'</b></div><div class="tile n"><small>Applications</small><b>'+cnt('daily:g3:')+'</b></div><div class="tile n"><small>Replies / interviews</small><b>'+cnt('boss:reply')+' / '+cnt('boss:interview')+'</b></div></div>';
+  h+='<div class="tiles"><div class="tile"><small>Total XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Win days</small><b>'+wins+'</b></div><div class="tile n"><small>Applications</small><b>'+appCount()+'</b></div><div class="tile n"><small>Replies / interviews</small><b>'+cnt('boss:reply')+' / '+cnt('boss:interview')+'</b></div></div>';
   h+='<h2>Achievements</h2><div class="card">';
   var any=false;TREES.forEach(function(t){t.nodes.forEach(function(n){if(has('node:'+n.id)){any=true;h+='<p class="note" style="margin:6px 0"><b style="color:var(--gold)">&#10003;</b> '+n.t+'</p>';}});});
   if(!any)h+='<p class="note" style="margin:0">No milestones yet. Your first one is closer than it looks.</p>';
@@ -766,7 +835,8 @@ function vStats(){
   ATTRS.forEach(function(a){
     var x=T.by[a.id]||0,gain=Math.floor(x/250),lvl=Math.min(10,a.base+gain);
     var pips='';for(var i=0;i<10;i++)pips+='<i class="'+(i<a.base?'on':(i<lvl?'gain':''))+'"></i>';
-    h+='<div class="card attr"><div class="attr-h"><h3>'+a.n+'</h3><span>'+lvl+' / 10</span></div><div class="pips">'+pips+'</div>'+
+    var tn=nextTitle(a,lvl,x);
+    h+='<div class="card attr"><div class="attr-h"><h3>'+a.n+' &middot; '+titleFor(a,lvl)+'</h3><span>'+lvl+' / 10</span></div><div class="pips">'+pips+'</div>'+(tn?'<p class="tt">Next title: '+tn.name+' at Lv '+tn.lvl+' ('+Math.max(0,tn.rem)+' XP away)</p>':'<p class="tt">Top title reached.</p>')+
       '<p class="note" style="margin:0">'+a.what+'</p><p class="note">Grows with: '+a.how+'<br>Measure it: '+a.meas+'</p></div>';
   });
   return h;
@@ -809,7 +879,9 @@ document.addEventListener('click',function(ev){
     return;
   }
   var act=b.dataset.act;
-  if(act==='begin'){beginQuest(nextMove());}
+  if(act==='app'){var B0=snap(),ak='app:'+Date.now();S.ev.push({k:ak,xp:10,a:'career',d:TODAY,dmg:25});FXQ=mkFx(B0,true,ak,25);save();render();runFx();}
+  else if(act==='undoapp'){var ai=-1;S.ev.forEach(function(e,n){if(e.k.indexOf('app:')===0)ai=n;});if(ai>=0){S.ev.splice(ai,1);save();render();}}
+  else if(act==='begin'){beginQuest(nextMove());}
   else if(act==='qsnext'){QS.i++;drawQS();buzz(8);sfx('tick');}
   else if(act==='qsback'){if(QS.i>0)QS.i--;drawQS();}
   else if(act==='qsclose'){closeQS();}
