@@ -264,6 +264,19 @@ body{background:radial-gradient(120% 55% at 50% -8%,rgba(214,172,101,.17),transp
 .wb b{font-family:var(--display);font-size:18px;color:var(--gold)}
 .wb p{margin:4px 0 0}
 .tt{font-size:13px;color:var(--gold);margin:6px 0 0}
+.ivc{margin-top:14px;padding:14px;border-radius:12px;border:1px solid rgba(255,181,71,.35);background:linear-gradient(180deg,#2a2820,#1d1f25)}
+.ivc h3,.ivf h3{font-family:var(--display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.ivr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(241,239,233,.08)}
+.ivr:first-of-type{border-top:0}
+.ivr .m{flex:1;min-width:0}
+.ivr b{display:block}
+.ivr small{color:var(--mute)}
+.ivt{font-family:var(--display);font-weight:700;font-size:14px;margin-top:3px;color:var(--gold)}
+.ivt.urg{color:var(--hit)}.ivt.unk{color:var(--amber)}
+.ivf{margin-top:14px;padding:14px;border-radius:12px;border:1px solid rgba(241,239,233,.08);background:linear-gradient(180deg,#25272e,#1d1f25)}
+.ivf label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.ivf input[type=text],.ivf input[type=datetime-local],.ivf select{width:100%;box-sizing:border-box;background:#17181c;color:var(--ink);border:1px solid rgba(241,239,233,.16);border-radius:8px;padding:11px;font:inherit;min-height:44px}
+.ivf .chk2{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink)}
 .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14px}
 </style>
 
@@ -575,6 +588,31 @@ function rowBtn(k,on,title,desc,xpText,opts){
     '<span class="xp">'+xpText+'</span></button>';
 }
 
+
+/* ---------- Interviews ---------- */
+function ivs(){if(!Array.isArray(S.iv))S.iv=[];return S.iv;}
+function ivLeft(due){
+  if(!due)return {t:'No deadline set. Check the email.',c:'unk',ms:Infinity-1};
+  var ms=new Date(due).getTime()-Date.now();
+  if(isNaN(ms))return {t:'Check the date',c:'unk',ms:Infinity-1};
+  if(ms<0)return {t:'Overdue. Contact them now.',c:'urg',ms:ms};
+  var m=Math.floor(ms/60000),hh=Math.floor(m/60),d=Math.floor(hh/24);
+  var t=m<60?m+' min left':hh<48?hh+' h '+(m%60)+' min left':d+' days left';
+  return {t:t,c:ms<48*3600000?'urg':'',ms:ms};
+}
+function ivSorted(){return ivs().filter(function(x){return !x.done;}).sort(function(a,b){return ivLeft(a.due).ms-ivLeft(b.due).ms;});}
+function ivRows(del){
+  return ivSorted().map(function(x){var l=ivLeft(x.due);
+    return '<div class="ivr"><div class="m"><b>'+esc(x.co)+'</b><small>'+esc(x.role||'Interview')+' &middot; '+esc(x.type)+'</small><div class="ivt '+l.c+'">'+l.t+'</div></div><button class="enb" type="button" data-act="ivdone" data-id="'+x.id+'">Done</button>'+(del?'<button class="enb" type="button" data-act="ivdel" data-id="'+x.id+'" aria-label="Remove">&times;</button>':'')+'</div>';}).join('');
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function ivHome(){var r=ivRows(false);return r?'<section class="ivc"><h3>Interviews to complete</h3>'+r+'</section>':'';}
+function ivTab(){
+  var r=ivRows(true);
+  return '<h2>Interviews</h2><p class="lede">Add each interview with its deadline so you always see how long is left.</p>'+(r?'<section class="ivc"><h3>Coming up</h3>'+r+'</section>':'<p class="note">No interviews yet.</p>')+
+  '<div class="ivf"><h3>Add an interview</h3><label for="iv-co">Company</label><input type="text" id="iv-co" autocomplete="off"><label for="iv-role">Job title</label><input type="text" id="iv-role" autocomplete="off"><label for="iv-type">Type</label><select id="iv-type"><option>Recorded</option><option>Live online</option><option>In person</option><option>Phone</option></select><label for="iv-due">Deadline or date and time (optional)</label><input type="datetime-local" id="iv-due"><label class="chk2"><input type="checkbox" id="iv-hit" checked> Also hit the boss (Interview booked)</label><div class="btns"><button class="btn" type="button" data-act="ivadd">Add interview</button></div><p class="note" id="iv-msg"></p></div>';
+}
+
 /* ---------- Encounters, titles, comeback ---------- */
 var APPS_PER=5,WALL_BONUS=150;
 var WALL_NAMES=['The Application Wall','The Second Wall','The Third Wall','The Fourth Wall','The Fifth Wall'];
@@ -831,7 +869,7 @@ function vToday(){
   var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
   var h='<div class="camp"><div class="camp-k"><span>Main campaign</span><span>Level '+L.n+' &middot; '+L.t+'</span></div><h1>Summer 2027</h1><p>Secure a cybersecurity internship</p></div>';
   if(isReturning())h+='<div class="wb"><b>Welcome back, '+L.t+'.</b><p>Your campaign is still active. Your next quest earns a +25 XP comeback bonus. Here is your next opportunity.</p></div>';
-  h+=bossCard()+nextMoveCard()+comingUp()+wallCard();
+  h+=ivHome()+bossCard()+nextMoveCard()+comingUp()+wallCard();
   h+='<div class="tiles"><div class="tile"><small>Current XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Next level</small><b>'+(nx?(nx.xp-T.total).toLocaleString()+' XP':'Max')+'</b></div></div>';
   var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
   h+='<p class="status">'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet today.')+' &middot; Run: '+run()+' day'+(run()===1?'':'s')+'</p>';
@@ -848,7 +886,7 @@ function vDaily(){
   h+='<div class="card" style="margin-top:14px"><b>'+(rested?'Rest day. Your run is safe.':'Need a day off?')+'</b><div class="btns"><button class="btn alt" type="button" data-act="rest"'+((!rested&&weekRest)?' disabled':'')+'>'+(rested?'Undo rest token':'Use this week’s rest token')+'</button></div><p class="note">One rest token a week turns a day off into a protected day. Coming back after two empty days earns a +25 XP comeback bonus. Missing days never removes XP.</p></div>';
   return h;
 }
-function vQuestsTab(){return vDaily()+vWeek()+vQuests();}
+function vQuestsTab(){return ivTab()+vDaily()+vWeek()+vQuests();}
 function vProgress(){
   var T=totals(),h='',days=[],mx=50,i;
   for(i=6;i>=0;i--){var dt=addDays(NOW,-i),d=ymd(dt),x=0;S.ev.forEach(function(e){if(e.d===d)x+=e.xp;});mx=Math.max(mx,x);days.push({x:x,l:['S','M','T','W','T','F','S'][dt.getDay()]});}
@@ -915,7 +953,17 @@ document.addEventListener('click',function(ev){
     return;
   }
   var act=b.dataset.act;
-  if(act==='app'){var B0=snap(),ak='app:'+Date.now();S.ev.push({k:ak,xp:10,a:'career',d:TODAY,dmg:25});FXQ=mkFx(B0,true,ak,25);save();render();runFx();}
+  if(act==='ivadd'){
+    var co=$('#iv-co').value.trim();
+    if(!co){$('#iv-msg').textContent='Enter the company name first.';return;}
+    ivs().push({id:Date.now(),co:co,role:$('#iv-role').value.trim(),type:$('#iv-type').value,due:$('#iv-due').value,done:false});
+    var hit=$('#iv-hit').checked;save();
+    if(hit){addBoss('interview',120,250);}else{render();}
+    buzz(12);
+  }
+  else if(act==='ivdone'){ivs().forEach(function(x){if(String(x.id)===b.dataset.id)x.done=true;});save();render();buzz(12);}
+  else if(act==='ivdel'){S.iv=ivs().filter(function(x){return String(x.id)!==b.dataset.id;});save();render();}
+  else if(act==='app'){var B0=snap(),ak='app:'+Date.now();S.ev.push({k:ak,xp:10,a:'career',d:TODAY,dmg:25});FXQ=mkFx(B0,true,ak,25);save();render();runFx();}
   else if(act==='undoapp'){var ai=-1;S.ev.forEach(function(e,n){if(e.k.indexOf('app:')===0)ai=n;});if(ai>=0){S.ev.splice(ai,1);save();render();}}
   else if(act==='begin'){beginQuest(nextMove());}
   else if(act==='qsnext'){QS.i++;drawQS();buzz(8);sfx('tick');}
@@ -948,6 +996,7 @@ document.addEventListener('click',function(ev){
     else{S={ev:[],rest:[]};pendingReset=false;save();render();}
   }
 });
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&tab==='today'&&!document.getElementById('qs')&&ivs().some(function(x){return !x.done;}))render();});
 function start(d){if(d&&d.tab&&VIEWS[d.tab])tab=d.tab;load();render();try{if(window.splashReady)window.splashReady();}catch(e){}}
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return {tab:tab};});}catch(e){}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready){window.claude.hot.ready(start);}
