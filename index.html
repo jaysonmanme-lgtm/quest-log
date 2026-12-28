@@ -293,7 +293,7 @@ body{background:radial-gradient(120% 55% at 50% -8%,rgba(214,172,101,.17),transp
 /* ---------- Game data ---------- */
 var ATTRS=[
  {id:'career',n:'Career',base:2,what:'Getting hired and growing in security sales, pre-sales and cloud.',how:'Applications, messages to real people, interviews, offers.',meas:'Applications sent, replies, interviews, offers.'},
- {id:'cloud',n:'Cloud and knowledge',base:3,what:'Technical depth and exam results.',how:'The 45 minute learning block, practice exams, hands-on labs, coursework.',meas:'Practice exam scores, certs passed, labs built.'},
+ {id:'cloud',n:'Cloud and knowledge',base:3,what:'Technical depth and exam results.',how:'The daily AWS block with practice questions, practice exams, hands-on labs, coursework.',meas:'Practice exam scores, certs passed, labs built.'},
  {id:'body',n:'Body',base:3,what:'Strength, fitness and stamina.',how:'Strength sessions, long rides, daily movement.',meas:'Sessions per week, lift numbers, ride distance.'},
  {id:'wealth',n:'Wealth',base:2,what:'Income, savings and money knowledge.',how:'Tracking spending, automatic saving, learning how investing works.',meas:'Monthly savings, buffer size, plan followed.'},
  {id:'social',n:'Sales and social',base:5,what:'Talking to people, networking, being seen.',how:'Outreach calls, mock interviews, planned time with friends.',meas:'Conversations held, calls done, social plans kept.'},
@@ -305,8 +305,9 @@ var DAILY=[
  {id:'g2',t:'Tailor your CV',d:'Adjust it for that role',xp:8,a:'career',dmg:10},
  {id:'g3',t:'Submit the application',d:'Send it',xp:10,a:'career',dmg:25,min:1},
  {id:'g4',t:'Message a real person',d:'A recruiter or someone on the team',xp:7,a:'career',dmg:10,min:1},
- {id:'learn',t:'Learning block',d:'45 min AWS study: notes, then active recall',xp:25,a:'cloud'},
- {id:'move',t:'Move for 20 minutes',d:'Walk, ride or lift',xp:15,a:'body',min:1},
+ {id:'learn',t:'AWS block',d:'15 min minimum: notes, then 5 practice questions',xp:25,a:'cloud'},
+ {id:'plan',t:'30-day sprint task',d:'Today\u2019s one task from the sprint plan',xp:20,a:'career'},
+ {id:'move',t:'Gym first, before 10am',d:'Quiet hours. 30 to 40 min: lift, ride or walk',xp:15,a:'body',min:1},
  {id:'sleep',t:'Lights out on time',d:'In bed within 30 minutes of your bedtime',xp:15,a:'mind'}
 ];
 var WEEKLY=[
@@ -627,7 +628,7 @@ var TITLES={
  social:[['Newcomer',0],['Communicator',4],['Closer',7],['Rainmaker',10]],
  mind:[['Steady',0],['Resilient',4],['Unshakable',7],['Iron',10]]
 };
-var OPS={g1:'Target Lock',g2:'Sharpen',g3:'Launch',g4:'First Contact',learn:'Cloud Foundation',move:'Iron Body',sleep:'Recharge',follow:'Follow Through',gym:'Forge',ride:'Long Road',social:'Allies',review:'Debrief',node:'Milestone'};
+var OPS={g1:'Target Lock',g2:'Sharpen',g3:'Launch',g4:'First Contact',plan:'Sprint',learn:'Cloud Foundation',move:'Iron Body',sleep:'Recharge',follow:'Follow Through',gym:'Forge',ride:'Long Road',social:'Allies',review:'Debrief',node:'Milestone'};
 function attrLvl(a,by){return Math.min(10,a.base+Math.floor(((by&&by[a.id])||0)/250));}
 function titleFor(a,lvl){var t=TITLES[a.id]||[['',0]],r=t[0][0];t.forEach(function(x){if(lvl>=x[1])r=x[0];});return r;}
 function nextTitle(a,lvl,x){
@@ -682,13 +683,15 @@ var GUIDE={
   {t:'Find a recruiter or someone on the team.',links:[['Search recruiters on LinkedIn','https://www.linkedin.com/search/results/people/?keywords=cybersecurity%20recruiter']]},
   {t:'Write two lines: who you are, the role you applied for, one question.'},
   {t:'Send it.'}]},
- learn:{why:'AWS is your edge and your backup plan.',steps:[
+ learn:{why:'AWS is your edge and your backup plan. Practice questions are what make it stick.',steps:[
   {t:'Open your AWS course and set a 15 minute timer. Stopping at 15 is fine.'},
-  {t:'Study one AWS topic and write notes as you go.'},
-  {t:'Close the notes. Write down what you remember.'}]},
- move:{why:'Everything else gets easier after you move.',steps:[
-  {t:'Pick one: walk, ride or lift.'},
-  {t:'Shoes on. Twenty minutes. Go.'}]},
+  {t:'Study one AWS topic and write short notes as you go.'},
+  {t:'Close the notes. Write down what you remember.'},
+  {t:'Do 5 practice questions on that topic. For each one you get wrong, write one line on why.'}]},
+ move:{why:'Gym first, while it is quiet and your motivation is highest. Everything else gets easier after.',steps:[
+  {t:'Be at the gym before 10am. Take your bag out the night before.'},
+  {t:'Use the equipment you need first, then keep it to 30 to 40 minutes.'},
+  {t:'No gym today? A ride or a 20 minute walk still counts. Then start your AWS block.'}]},
  sleep:{why:'Tomorrow’s you starts tonight.',steps:[
   {t:'Phone on charge, out of reach.'},{t:'Lights out.'}]},
  follow:{why:'You applied this week. Chase it.',steps:[
@@ -700,6 +703,88 @@ var GUIDE={
  social:{why:'Planned time with people keeps you steady.',steps:[{t:'Pick one person and one activity.'},{t:'Send the message with a date and time.'}]},
  review:{why:'Ten minutes now saves a bad week later.',steps:[{t:'List applications sent, replies, and workouts.'},{t:'Pick one thing to fix next week.'}]}
 };
+
+/* ---------- 30-day sprint (Mon 28 Dec 2026 = day 1) ---------- */
+var SPRINT_START=[2026,12,28];
+var SWEEKS=[
+ {n:'Week 1: Fix the pipeline',days:[
+  'Write your new LinkedIn headline. Include Security+ and "AWS in progress". Only true claims.',
+  'Write your LinkedIn About section in 4 lines: who you are, what you built, what you want next.',
+  'Put your Python brute-force detector on GitHub with a README: what it does, how to run it, one screenshot. Check the GitHub link on your CV is your real account.',
+  'Make two CV versions from your best CV: one for pre-sales and one for cloud. True claims only.',
+  'Apply to 2 tech roles. Use the 24 hour links in Pick today\u2019s role.',
+  'Apply to 2 more tech roles. Log all four in your tracker.',
+  'Sunday review: count applications and replies, then pick one thing to fix.']},
+ {n:'Week 2: Build proof',days:[
+  'AWS project, part 1: set a \u00a31 budget alert first. Then host a simple static website on S3.',
+  'AWS project, part 2: put the site behind CloudFront so it runs on HTTPS.',
+  'AWS project, part 3: turn on access logs and find your own visit in them.',
+  'Write 5 lines on what you built and learned. Add them to your GitHub README and LinkedIn.',
+  'Message 3 people from today\u2019s group. Keep each message to two lines.',
+  'Message 2 more people. Reply to anyone who answered.',
+  'Sunday review: what did the project teach you, and which messages got replies?']},
+ {n:'Week 3: Convert',days:[
+  'Follow up on every application older than 7 days with no reply. Send at least two.',
+  'Practise out loud: "Tell me about yourself" in 60 seconds.',
+  'Practise out loud: walk through your Python tool in 60 seconds.',
+  'Practise out loud: a time you worked under pressure. Your healthcare work counts.',
+  'Practise out loud: "Why security, cloud or pre-sales?" Then record yourself and listen once.',
+  'Apply to roles that opened in January. Check Gradcracker, RateMyPlacement and company career pages.',
+  'Sunday review: applications sent, replies, interviews, one fix.']},
+ {n:'Week 4: Lock it in',days:[
+  'Take a full timed AWS practice exam. Write down your score.',
+  'Review every wrong answer. Write down your 3 weakest topics.',
+  'Weak topic 1: study it, then do 10 practice questions.',
+  'Weak topic 2: study it, then do 10 practice questions.',
+  'Weak topic 3: study it, then do 10 practice questions.',
+  'Retake a timed practice exam. If you score 75% or more twice in a row, look up booking the exam.',
+  'Sunday review: what worked in these four weeks? Do more of it.']}
+];
+var SLAST=['Apply to 2 roles and message 2 people. Keep the pipeline moving.','Write your next 30-day plan. Keep what worked and drop what did not.'];
+function sprintDay(){
+  var t=TODAY.split('-'),a=Date.UTC(+t[0],+t[1]-1,+t[2]),b=Date.UTC(SPRINT_START[0],SPRINT_START[1]-1,SPRINT_START[2]);
+  return Math.floor((a-b)/864e5)+1;
+}
+function sprintInfo(){
+  var n=sprintDay();
+  if(n<1)return {n:n,wk:'Starts Mon 28 Dec',task:'The 30-day sprint starts on Monday 28 December.'};
+  if(n>30)return {n:n,wk:'Sprint complete',task:'The 30 days are done. Write your next 30-day plan and keep the daily routine going.'};
+  if(n>28)return {n:n,wk:'Final days',task:SLAST[n-29]};
+  var w=SWEEKS[Math.floor((n-1)/7)];
+  return {n:n,wk:w.n,task:w.days[(n-1)%7]};
+}
+Object.defineProperty(GUIDE,'plan',{configurable:true,enumerable:true,get:function(){
+  var i=sprintInfo(),h=i.n>=1&&i.n<=30?'Day '+i.n+' of 30. ':'';
+  return {why:h+i.wk+'.',steps:[
+   {t:'Today\u2019s task: '+i.task},
+   {t:'Do it now and stop when it is done. Good enough beats perfect.'},
+   {t:'Come back and tap done.'}]};
+}});
+/* Daily rotation for the "Message a real person" quest: a different group of people each day. */
+var PEOPLE='https://www.linkedin.com/search/results/people/?keywords=';
+var CGROUPS=[
+ {n:'Recruiters',ln:[['Cybersecurity recruiters','cybersecurity%20recruiter%20London'],['Technical recruiters for interns','technical%20recruiter%20early%20careers']],o:'ask what they look for in intern applicants'},
+ {n:'Interns and placement students in cyber',ln:[['Security interns','cyber%20security%20intern%20London'],['Placement students in security','security%20placement%20student']],o:'ask how they got their placement'},
+ {n:'Sales engineers and pre-sales',ln:[['Sales engineers in London','sales%20engineer%20London'],['Pre-sales consultants','pre-sales%20consultant%20cyber%20security']],o:'ask what a normal week looks like'},
+ {n:'Solutions architects and cloud people',ln:[['Cloud solutions architects','cloud%20solutions%20architect%20London'],['AWS solutions architects','AWS%20solutions%20architect%20UK']],o:'ask how they started in cloud'},
+ {n:'Security engineers and analysts',ln:[['Security engineers','security%20engineer%20London'],['SOC and security analysts','security%20analyst%20London']],o:'ask what they enjoy most about the job'},
+ {n:'Middlesex University people in tech',ln:[['Middlesex alumni in security','Middlesex%20University%20cyber%20security'],['Middlesex alumni in IT','Middlesex%20University%20IT%20graduate']],o:'say you are a current Middlesex student and ask for advice'},
+ {n:'Early-career sales in tech',ln:[['Security SDRs and BDRs','security%20SDR%20London'],['Junior sales engineers','junior%20sales%20engineer%20UK']],o:'ask how they got their first role'},
+ {n:'Security managers and team leads',ln:[['Heads of information security','head%20of%20information%20security%20London'],['Security managers','security%20manager%20London']],o:'ask what they look for when taking on interns'},
+ {n:'Community and meetup people',ln:[['OWASP London people','OWASP%20London'],['AWS community in London','AWS%20user%20group%20London']],o:'say you are new to the community and ask for a good first event'}
+];
+function cgroup(){var d=new Date();var n=Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);return CGROUPS[n%CGROUPS.length];}
+(function(){
+ try{delete GUIDE.g4;}catch(e){}
+ Object.defineProperty(GUIDE,'g4',{configurable:true,enumerable:true,get:function(){
+  var g=cgroup();
+  return {why:'Replies come from people, not portals. Today: '+g.n+'.',steps:[
+   {t:"Today's group: "+g.n+'. Open a search and pick two people.',links:g.ln.map(function(x){return [x[0],PEOPLE+x[1]];})},
+   {t:'Tap Connect on each. If there is no note option, just send the request. Once accepted, write two lines: who you are, what you are applying for, and one question ('+g.o+').'},
+   {t:'Send it.'}]};
+ }});
+})();
+
 function sumAtt(id){return ATTRS.filter(function(a){return a.id===id;})[0];}
 function mk(id,k,dk,t,xp,a,dmg){return {id:id,k:k,dk:dk,t:t,xp:xp,a:a,dmg:dmg||0};}
 function dqm(id){var q=DAILY.filter(function(x){return x.id===id;})[0],k='daily:'+id+':'+TODAY;return has(k)?null:mk(id,k,k,q.t,q.xp,q.a,q.dmg);}
@@ -707,7 +792,7 @@ function wqm(id,i){var q=WEEKLY.filter(function(x){return x.id===id;})[0],k='w:'
 function appsThisWeek(){var w=weekDates().map(ymd);return S.ev.filter(function(e){return e.k.indexOf('daily:g3:')===0&&w.indexOf(e.d)>=0;}).length;}
 function nextMove(){
   var hr=new Date().getHours(),ord,m=null,i;
-  ord=energy==='low'?['g1','move','g4']:energy==='high'?['g1','g2','g3','g4','learn','move']:['g1','g2','g3','g4','move','learn'];
+  ord=hr<14?(energy==='low'?['move','g1','g4']:['move','learn','plan','g1','g2','g3','g4']):(energy==='low'?['g1','g4','move']:['learn','plan','g1','g2','g3','g4','move']);
   for(i=0;i<ord.length&&!m;i++)m=dqm(ord[i]);
   if(!m&&energy!=='low'){
     if(appsThisWeek()>0)m=wqm('follow',0);
@@ -842,7 +927,7 @@ function vQuests(){
   });
   return h;
 }
-var TIMES={g1:5,g2:15,g3:25,g4:10,learn:15,move:20,sleep:5,follow:15,gym:60,ride:90,social:10,review:10};
+var TIMES={g1:5,g2:15,g3:25,g4:10,learn:20,plan:20,move:40,sleep:5,follow:15,gym:60,ride:90,social:10,review:10};
 function emblem(){return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9C685"/><stop offset="1" stop-color="#B98A3F"/></linearGradient></defs><polygon points="0,-92 79.7,-46 79.7,46 0,92 -79.7,46 -79.7,-46" fill="#17181c" stroke="url(#eg)" stroke-width="6"/><circle r="42" fill="none" stroke="#F1EFE9" stroke-width="13"/><line x1="22" y1="22" x2="52" y2="52" stroke="#FFB547" stroke-width="13"/><polygon points="80,80 64,40 40,64" fill="#FFB547"/></svg>';}
 function hud(){
   var T=totals(),L=levelOf(T.total),dn=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][NOW.getDay()];
@@ -876,12 +961,22 @@ function vToday(){
   if(!storeOK)h+='<div class="warn">Progress cannot be saved in this view. Use the Character tab to copy a backup code.</div>';
   return h;
 }
+function sprintCard(){
+  var i=sprintInfo(),done=S.ev.filter(function(e){return e.k.indexOf('daily:plan:')===0;}).length,pc=Math.min(100,Math.round(done/30*100));
+  var head=(i.n>=1&&i.n<=30)?'Day '+i.n+' of 30 &middot; '+i.wk:i.wk;
+  return '<section class="card"><small>30-DAY SPRINT</small><h3 style="margin:4px 0">'+head+'</h3><p class="note" style="margin:0 0 8px">'+i.task+'</p><div class="mr"><small><span>Sprint tasks done</span><b>'+done+' / 30</b></small><div class="bar"><i style="width:'+pc+'%"></i></div></div></section>';
+}
 function vDaily(){
-  var h='<h2>Daily missions</h2><p class="lede">Four hits on the boss. Submit and message are the minimum.</p><div class="list">';
-  DAILY.forEach(function(q){if(!q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d+' &middot; -'+q.dmg+' HP','+'+q.xp+' XP',{min:q.min});});
-  h+='</div><h3 style="margin-top:16px">Rest of today</h3><div class="list" style="margin-top:8px">';
-  DAILY.forEach(function(q){if(q.dmg)return;var k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d,'+'+q.xp+' XP',{min:q.min});});
-  h+='</div>';
+  var h='<h2>Daily missions</h2><p class="lede">Gym first, then AWS, then the sprint task and applications. Submit and message are the minimum.</p>'+sprintCard();
+  function sec(title,ids,top){
+    h+='<h3 style="margin-top:'+(top||16)+'px">'+title+'</h3><div class="list" style="margin-top:8px">';
+    ids.forEach(function(id){var q=DAILY.filter(function(x){return x.id===id;})[0],k='daily:'+q.id+':'+TODAY;h+=rowBtn(k,has(k),q.t,q.d+(q.dmg?' &middot; -'+q.dmg+' HP':''),'+'+q.xp+' XP',{min:q.min});});
+    h+='</div>';
+  }
+  sec('1. Gym first',['move'],12);
+  sec('2. AWS and sprint',['learn','plan']);
+  sec('3. Applications',['g1','g2','g3','g4']);
+  sec('4. Evening',['sleep']);
   var rested=S.rest.indexOf(TODAY)>=0,weekRest=weekDates().some(function(d){return S.rest.indexOf(ymd(d))>=0;});
   h+='<div class="card" style="margin-top:14px"><b>'+(rested?'Rest day. Your run is safe.':'Need a day off?')+'</b><div class="btns"><button class="btn alt" type="button" data-act="rest"'+((!rested&&weekRest)?' disabled':'')+'>'+(rested?'Undo rest token':'Use this week’s rest token')+'</button></div><p class="note">One rest token a week turns a day off into a protected day. Coming back after two empty days earns a +25 XP comeback bonus. Missing days never removes XP.</p></div>';
   return h;
