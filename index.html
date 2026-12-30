@@ -708,8 +708,8 @@ var GUIDE={
 var SPRINT_START=[2026,12,28];
 var SWEEKS=[
  {n:'Week 1: Fix the pipeline',days:[
-  'Write your new LinkedIn headline. Include Security+ and "AWS in progress". Only true claims.',
-  'Write your LinkedIn About section in 4 lines: who you are, what you built, what you want next.',
+  'Update the headline under your name on LinkedIn (tap the pencil on your profile). Mention Security+ and "AWS in progress". Only claim what is true.',
+  'Add an About section to your LinkedIn profile: tap Add section, then Core, then Add about. Write 4 lines: who you are, what you built, what you want next.',
   'Put your Python brute-force detector on GitHub with a README: what it does, how to run it, one screenshot. Check the GitHub link on your CV is your real account.',
   'Make two CV versions from your best CV: one for pre-sales and one for cloud. True claims only.',
   'Apply to 2 tech roles. Use the 24 hour links in Pick today\u2019s role.',
@@ -943,6 +943,26 @@ function bossCard(){
    '<p class="note">Round '+(r+1)+'. '+r+' cleared. Clear a round for +'+ROUND_BONUS+' XP. Only an offer ends the fight.</p>'+
    '<div class="btns sm"><button class="btn" type="button" data-act="reply">Got a reply</button><button class="btn" type="button" data-act="interview">Interview booked</button><button class="btn alt" type="button" data-act="undohit">Undo</button></div></section>';
 }
+
+/* ---------- Assessments due ---------- */
+var ASSESS=[
+ {id:'cfc',t:'CFC online assessment',due:'2027-01-02',lab:'Due Fri 2 Jan'},
+ {id:'aws',t:'Amazon (AWS) assessment',due:'2027-01-01',lab:'Assumed due Fri 1 Jan. Check your email for the real date'}
+];
+function daysLeft(d){
+  var a=TODAY.split('-'),b=d.split('-');
+  return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/864e5);
+}
+function assessCard(){
+  var open=ASSESS.filter(function(x){return !has('node:asmt-'+x.id);});
+  if(!open.length)return '';
+  var h='<section class="card"><small>ASSESSMENTS DUE</small><h3 style="margin:4px 0 8px">Do these first</h3><div class="list">';
+  ASSESS.forEach(function(x){
+    var k='node:asmt-'+x.id+'|40|career',dl=daysLeft(x.due),when=dl<0?'Overdue':dl===0?'Due today':dl===1?'1 day left':dl+' days left';
+    h+=rowBtn(k,has('node:asmt-'+x.id),x.t,x.lab+' &middot; '+when,'+40 XP');
+  });
+  return h+'</div></section>';
+}
 function nextMoveCard(){
   var m=nextMove();
   var en='<div class="en"><span>Energy today</span>'+['low','normal','high'].map(function(v){return '<button class="enb" type="button" data-act="en" data-v="'+v+'" aria-pressed="'+(energy===v?'true':'false')+'">'+v.charAt(0).toUpperCase()+v.slice(1)+'</button>';}).join('')+'</div>';
@@ -954,7 +974,7 @@ function vToday(){
   var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
   var h='<div class="camp"><div class="camp-k"><span>Main campaign</span><span>Level '+L.n+' &middot; '+L.t+'</span></div><h1>Summer 2027</h1><p>Secure a cybersecurity internship</p></div>';
   if(isReturning())h+='<div class="wb"><b>Welcome back, '+L.t+'.</b><p>Your campaign is still active. Your next quest earns a +25 XP comeback bonus. Here is your next opportunity.</p></div>';
-  h+=ivHome()+bossCard()+nextMoveCard()+comingUp()+wallCard();
+  h+=assessCard()+ivHome()+bossCard()+nextMoveCard()+comingUp()+wallCard();
   h+='<div class="tiles"><div class="tile"><small>Current XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Next level</small><b>'+(nx?(nx.xp-T.total).toLocaleString()+' XP':'Max')+'</b></div></div>';
   var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
   h+='<p class="status">'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet today.')+' &middot; Run: '+run()+' day'+(run()===1?'':'s')+'</p>';
