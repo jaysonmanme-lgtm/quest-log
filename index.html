@@ -227,7 +227,8 @@ body{background:radial-gradient(120% 55% at 50% -8%,rgba(214,172,101,.17),transp
 .tile.n b{color:var(--ink)}
 .status{margin-top:14px;text-align:center;color:var(--mute);font-size:14px}
 .nav{background:rgba(24,25,30,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(241,239,233,.07)}
-.nav div{grid-template-columns:repeat(4,1fr)}
+.nav div{grid-template-columns:repeat(5,1fr)}
+.nav button{font-size:10.5px;letter-spacing:0;padding-left:0;padding-right:0}
 .nav button[aria-current="page"]{color:var(--gold);box-shadow:inset 0 2px 0 var(--gold)}
 .float{color:var(--amber)}
 .fl{position:absolute;font-family:var(--display);font-weight:700;font-size:22px;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.6);animation:rise 1s ease-out forwards}
@@ -375,7 +376,7 @@ var LEVELS=[
  {n:9,xp:50000,t:'Advisor',d:'People pay for your judgement.',r:'Reward: a big milestone you pick'},
  {n:10,xp:75000,t:'Founder',d:'You own something that works without constant effort.',r:'Reward: the life you were aiming at'}
 ];
-var TABS=[['today','Home'],['quests','Quests'],['stats','Progress'],['data','Character']];
+var TABS=[['today','Home'],['quests','Quests'],['plan','Plan'],['stats','Progress'],['data','Character']];
 
 /* ---------- State ---------- */
 var KEY='femi-quest-log-v1';
@@ -946,7 +947,7 @@ function bossCard(){
 
 /* ---------- Assessments due ---------- */
 var ASSESS=[
- {id:'cfc',t:'CFC online assessment',due:'2027-01-02',lab:'Due Fri 2 Jan'},
+ {id:'cfc',t:'CFC online assessment',due:'2027-01-02',lab:'Due Sat 2 Jan'},
  {id:'aws',t:'Amazon (AWS) assessment',due:'2027-01-01',lab:'Assumed due Fri 1 Jan. Check your email for the real date'}
 ];
 function daysLeft(d){
@@ -974,7 +975,7 @@ function vToday(){
   var T=totals(),L=levelOf(T.total),nx=LEVELS[L.n]||null;
   var h='<div class="camp"><div class="camp-k"><span>Main campaign</span><span>Level '+L.n+' &middot; '+L.t+'</span></div><h1>Summer 2027</h1><p>Secure a cybersecurity internship</p></div>';
   if(isReturning())h+='<div class="wb"><b>Welcome back, '+L.t+'.</b><p>Your campaign is still active. Your next quest earns a +25 XP comeback bonus. Here is your next opportunity.</p></div>';
-  h+=assessCard()+ivHome()+bossCard()+nextMoveCard()+comingUp()+wallCard();
+  h+=assessCard()+goalCard()+ivHome()+bossCard()+nextMoveCard()+comingUp()+wallCard();
   h+='<div class="tiles"><div class="tile"><small>Current XP</small><b>'+T.total.toLocaleString()+'</b></div><div class="tile n"><small>Next level</small><b>'+(nx?(nx.xp-T.total).toLocaleString()+' XP':'Max')+'</b></div></div>';
   var win=isWin(TODAY),rested=S.rest.indexOf(TODAY)>=0;
   h+='<p class="status">'+(rested?'Rest day. Your run is safe.':win?'Win day. Nicely done.':'Not a win yet today.')+' &middot; Run: '+run()+' day'+(run()===1?'':'s')+'</p>';
@@ -999,6 +1000,46 @@ function vDaily(){
   sec('4. Evening',['sleep']);
   var rested=S.rest.indexOf(TODAY)>=0,weekRest=weekDates().some(function(d){return S.rest.indexOf(ymd(d))>=0;});
   h+='<div class="card" style="margin-top:14px"><b>'+(rested?'Rest day. Your run is safe.':'Need a day off?')+'</b><div class="btns"><button class="btn alt" type="button" data-act="rest"'+((!rested&&weekRest)?' disabled':'')+'>'+(rested?'Undo rest token':'Use this week’s rest token')+'</button></div><p class="note">One rest token a week turns a day off into a protected day. Coming back after two empty days earns a +25 XP comeback bonus. Missing days never removes XP.</p></div>';
+  return h;
+}
+
+/* ---------- Goals, study method, mistakes ---------- */
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MG_DEFAULT={'2027-01':{n:20,t:'Send 20 applications'},'2027-02':{t:'Pass AWS Solutions Architect Associate'},'2027-03':{t:'Show your work: one project live and public'}};
+function escH(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function mgKey(){return TODAY.slice(0,7);}
+function monthName(k){return MONTHS[parseInt(k.slice(5,7),10)-1]||'';}
+function mgCustom(k){return (S.mg&&typeof S.mg[k]==='string'&&S.mg[k])?S.mg[k]:'';}
+function mgText(k){var c=mgCustom(k);if(c)return c;var d=MG_DEFAULT[k];return d?d.t:'';}
+function monthApps(k){return S.ev.filter(function(e){return (e.k.indexOf('daily:g3:')===0||e.k.indexOf('app:')===0)&&e.d.indexOf(k)===0;}).length;}
+function gDone(k){return !!(S.gdone&&S.gdone[k]);}
+function goalCard(){
+  var k=mgKey(),t=mgText(k),def=MG_DEFAULT[k],nm=monthName(k).toUpperCase();
+  if(!t)return '<section class="card"><small>'+nm+' GOAL</small><p class="note" style="margin:6px 0 0">No goal set for this month. Open the Plan tab and write one.</p></section>';
+  var h='<section class="card"><small>'+nm+' GOAL</small><h3 style="margin:4px 0 8px">'+escH(t)+'</h3>';
+  if(def&&def.n&&!mgCustom(k)){
+    var c=monthApps(k),pc=Math.min(100,Math.round(c/def.n*100));
+    h+='<div class="mr"><small><span>Applications sent this month</span><b>'+c+' / '+def.n+'</b></small><div class="bar"><i style="width:'+pc+'%"></i></div></div><div class="btns sm"><button class="btn" type="button" data-act="app">Log an application</button><button class="btn alt" type="button" data-act="undoapp">Undo</button></div>';
+  }else{
+    h+='<div class="btns sm"><button class="btn'+(gDone(k)?' alt':'')+'" type="button" data-act="gdone">'+(gDone(k)?'Done. Tap to undo':'Mark goal done')+'</button></div>';
+  }
+  return h+'</section>';
+}
+function mistList(){if(!Array.isArray(S.mist))S.mist=[];return S.mist;}
+function vPlan(){
+  var k=mgKey(),h='<h2>2027 goals</h2><div class="card"><p class="note" style="margin-top:0"><b>1.</b> Pass AWS Solutions Architect Associate (February).<br><b>2.</b> Complete a tech internship or placement in summer 2027.<br><b>3.</b> Have 2 projects on GitHub that a hiring manager can open, including the AWS one.<br><b>4.</b> Know your next step after the internship: a graduate offer track, or a year of learning for the agency.</p></div>';
+  h+='<h2>Monthly goal</h2><div class="card"><p class="note" style="margin-top:0">One main goal a month. Everything else drops to a small daily minimum (gym first, 15 minutes of AWS plus 5 practice questions, a few applications). Each month ends with something you can show.</p><p class="note"><b>January:</b> send 20 applications.<br><b>February:</b> pass AWS Solutions Architect Associate.<br><b>March:</b> one project live and public.</p></div>';
+  h+='<div class="ivf"><h3>Set the goal for '+monthName(k)+'</h3><label for="mg-in">Your one goal this month</label><input type="text" id="mg-in" autocomplete="off" value="'+escH(mgCustom(k))+'"><div class="btns"><button class="btn" type="button" data-act="mgsave">Save goal</button></div><p class="note" id="mg-msg"></p></div>';
+  h+='<h2>How to study</h2><div class="card"><p class="note" style="margin-top:0"><b>1. Watch one section.</b> Then close the video.<br><b>2. Write it from memory.</b> Check it against the video and fix gaps in a different colour.<br><b>3. Four lines per topic:</b> Picture, Rule, Exam clue ("if the question says ___, the answer is ___"), Trap.<br><b>4. Do 5 practice questions</b> on that section the same day.<br><b>5. Wrong answers go on the mistakes page</b> below.<br><b>6. Book the real exam</b> when you score 75% or more twice in a row on practice exams.</p></div>';
+  h+='<h2>Reading exam questions</h2><div class="card"><p class="note" style="margin-top:0"><b>1. Read the last sentence first.</b> It says what is being asked.<br><b>2. Find the requirement words.</b> Temporary, without sharing keys, even if admin, most cost-effective.<br><b>3. Swap unknown words for a simple label.</b> S3 bucket is storage. EC2 is a computer.<br><b>4. Cross out answers that break a requirement.</b> Pick from what is left.</p></div>';
+  h+='<h2>Pictures for IAM</h2><div class="card"><p class="note" style="margin-top:0"><b>User</b> = an employee with a permanent key card.<br><b>Group</b> = a team list with one set of door rules. It cannot knock on a door itself.<br><b>Role</b> = a visitor badge that expires. Apps and other accounts wear it.<br><b>Trust policy</b> = the front desk: who may pick up the badge.<br><b>Permissions policy</b> = the list of doors the badge opens.<br><b>Resource policy</b> = a note on the door itself.<br><b>Permissions boundary</b> = a ceiling stamped on a card. It can only shrink.<br><b>Service control policy</b> = a guardrail for a whole company. Admins cannot override it.<br><b>Deny always beats Allow.</b></p></div>';
+  h+='<h2>Exam clues</h2><div class="card"><p class="note" style="margin-top:0">An app needs access: <b>a role</b>. A group is never the answer.<br>Credentials stored in code or config: <b>a role</b>.<br>Another account needs temporary access: <b>a role in the account that owns the resources, trusting the other account</b>.<br>Even an admin must be blocked across accounts: <b>a service control policy</b>.<br>Only when signed in with MFA: <b>a policy condition</b> on aws:MultiFactorAuthPresent.<br>Let developers create roles but with a cap: <b>a permissions boundary</b>.</p></div>';
+  var ml=mistList();
+  h+='<h2>Mistakes page</h2><p class="lede">Every wrong practice answer goes here with the clue you missed. Reread it often.</p>';
+  if(ml.length){h+='<div class="card">'+ml.map(function(m){return '<div class="ivr"><div class="m"><b>'+escH(m.q)+'</b><small>Clue: '+escH(m.c)+'</small></div><button class="btn alt" type="button" data-act="msdel" data-id="'+m.id+'">Delete</button></div>';}).join('')+'</div>';}
+  else h+='<p class="note">No mistakes logged yet.</p>';
+  h+='<div class="ivf"><h3>Add a mistake</h3><label for="ms-q">What did you get wrong?</label><input type="text" id="ms-q" autocomplete="off"><label for="ms-c">What clue should have told you?</label><input type="text" id="ms-c" autocomplete="off"><div class="btns"><button class="btn" type="button" data-act="msadd">Add to mistakes page</button></div><p class="note" id="ms-msg"></p></div>';
+  h+='<h2>Your rules</h2><div class="card"><p class="note" style="margin-top:0"><b>Identity:</b> I am a builder. I build secure systems in the cloud, and I show my work.<br><b>No new cert</b> until something has moved: an interview, an offer, or a project seen by the industry. Two certs are enough for now.<br><b>Never pay to get hired.</b> Money goes on the AWS exam and nothing else for now.<br><b>Never share</b> card numbers, expiry dates or CVV. Bank details only privately, never in a group chat.<br><b>Only claim what is true</b> on CVs and LinkedIn. AWS Solutions Architect Associate stays "in progress" until you pass.<br><b>Backup plan:</b> if there are no interviews or offers by 1 March 2027, add cloud support, junior cloud, MSP and SOC roles to your applications.</p></div>';
   return h;
 }
 function vQuestsTab(){return ivTab()+vDaily()+vWeek()+vQuests();}
@@ -1046,7 +1087,7 @@ function vData(){
   h+='<h2>Reset</h2><div class="btns"><button class="btn alt" type="button" data-act="reset">Reset all progress</button></div>';
   return h;
 }
-var VIEWS={today:vToday,quests:vQuestsTab,stats:vProgress,data:vChar};
+var VIEWS={today:vToday,quests:vQuestsTab,plan:vPlan,stats:vProgress,data:vChar};
 function $(s){return document.querySelector(s);}
 function render(){
   hud();
@@ -1080,6 +1121,10 @@ document.addEventListener('click',function(ev){
   else if(act==='ivdel'){S.iv=ivs().filter(function(x){return String(x.id)!==b.dataset.id;});save();render();}
   else if(act==='app'){var B0=snap(),ak='app:'+Date.now();S.ev.push({k:ak,xp:10,a:'career',d:TODAY,dmg:25});FXQ=mkFx(B0,true,ak,25);save();render();runFx();}
   else if(act==='undoapp'){var ai=-1;S.ev.forEach(function(e,n){if(e.k.indexOf('app:')===0)ai=n;});if(ai>=0){S.ev.splice(ai,1);save();render();}}
+  else if(act==='mgsave'){var mv=$('#mg-in').value.trim();if(!S.mg||typeof S.mg!=='object')S.mg={};S.mg[mgKey()]=mv;save();render();var mm=$('#mg-msg');if(mm)mm.textContent=mv?'Saved.':'Cleared. The default goal shows.';buzz(10);}
+  else if(act==='gdone'){if(!S.gdone||typeof S.gdone!=='object')S.gdone={};var gk=mgKey();S.gdone[gk]=!S.gdone[gk];save();render();buzz(14);}
+  else if(act==='msadd'){var mq=$('#ms-q').value.trim(),mc=$('#ms-c').value.trim();if(!mq){$('#ms-msg').textContent='Write what you got wrong first.';return;}mistList().push({id:Date.now(),q:mq,c:mc||'(add the clue next time)'});save();render();buzz(10);}
+  else if(act==='msdel'){S.mist=mistList().filter(function(x){return String(x.id)!==b.dataset.id;});save();render();}
   else if(act==='begin'){beginQuest(nextMove());}
   else if(act==='qsnext'){QS.i++;drawQS();buzz(8);sfx('tick');}
   else if(act==='qsback'){if(QS.i>0)QS.i--;drawQS();}
